@@ -38,6 +38,7 @@ mod day;
 #[cfg(feature = "fit")]
 pub mod fit;
 mod fsrs;
+mod fuzz;
 pub mod grading;
 mod history;
 mod model;

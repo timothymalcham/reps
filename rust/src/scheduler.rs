@@ -6,6 +6,7 @@ use std::fmt;
 use crate::card::{Card, Phase, Rating, Retention, ReviewLog, SECS_PER_DAY};
 use crate::day::DayBoundary;
 use crate::fsrs::Fsrs;
+use crate::fuzz;
 use crate::grading::{GradingPolicy, Response};
 use crate::history::{elapsed_days, Observation, Timeline};
 use crate::model::MemoryModel;
@@ -37,6 +38,11 @@ pub struct Config {
     /// at the start of a day instead of at the time of day of the review.
     #[cfg_attr(feature = "serde", serde(default))]
     pub day_boundary: Option<DayBoundary>,
+    /// Move long intervals of three days or more by a small, deterministic
+    /// amount, so items reviewed together do not all fall due on the same
+    /// day. The spread is about a day at first and 5% for long intervals.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub fuzz_intervals: bool,
 }
 
 impl Default for Config {
@@ -47,6 +53,7 @@ impl Default for Config {
             relearning_steps: vec![600],
             maximum_interval_days: 36_500,
             day_boundary: None,
+            fuzz_intervals: false,
         }
     }
 }
@@ -259,7 +266,12 @@ impl<M: MemoryModel> Scheduler<M> {
                 .interval(&memory, desired_retention.get())
                 .round();
             // `as` saturates, and NaN becomes 0, which the clamp lifts to 1.
-            let days = (days as i64).clamp(1, i64::from(self.config.maximum_interval_days));
+            let maximum = i64::from(self.config.maximum_interval_days);
+            let days = (days as i64).clamp(1, maximum);
+            let days = match self.config.fuzz_intervals {
+                true => fuzz::apply(days, maximum, card, rating, now),
+                false => days,
+            };
             let secs = days * SECS_PER_DAY;
             let secs = match self.config.day_boundary {
                 // Count the days from the start of the learner's day.
@@ -859,6 +871,93 @@ mod tests {
         }
         let end_of_time = aligned.review(&card, Rating::Good, i64::MAX);
         assert_eq!(end_of_time.card.due, i64::MAX);
+    }
+
+    fn fuzzing(config: Config) -> Scheduler {
+        Scheduler::new(Config {
+            fuzz_intervals: true,
+            ..config
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn fuzz_spreads_items_reviewed_together_around_the_exact_interval() {
+        let (plain, fuzzed) = (Scheduler::default(), fuzzing(Config::default()));
+        let mut days_seen = std::collections::BTreeMap::new();
+        let mut exact_days = 0;
+        for created in 0..400 {
+            // Items first reviewed a few seconds apart in one session.
+            let card = plain
+                .review(&Card::new(0), Rating::Easy, 1_000 + 7 * created)
+                .card;
+            let now = card.due;
+            let exact = plain.review(&card, Rating::Good, now);
+            let reviewed = fuzzed.review(&card, Rating::Good, now);
+            assert_eq!(reviewed.card.memory, exact.card.memory);
+            exact_days = exact.log.scheduled_secs / DAY;
+            assert_eq!(reviewed.log.scheduled_secs % DAY, 0);
+            *days_seen
+                .entry(reviewed.log.scheduled_secs / DAY)
+                .or_insert(0) += 1;
+        }
+        let (shortest, longest) = fuzz::range(exact_days, 36_500);
+        assert!(shortest < exact_days && exact_days < longest);
+        assert_eq!(*days_seen.keys().next().unwrap(), shortest);
+        assert_eq!(*days_seen.keys().last().unwrap(), longest);
+        // Roughly even: no day takes more than twice its share.
+        let share = 400 / days_seen.len();
+        assert!(
+            days_seen.values().all(|&count| count < 2 * share),
+            "{days_seen:?}"
+        );
+    }
+
+    #[test]
+    fn fuzz_leaves_steps_and_short_intervals_alone() {
+        let (plain, fuzzed) = (Scheduler::default(), fuzzing(Config::default()));
+        let mut card = Card::new(0);
+        for (rating, now) in [
+            (Rating::Good, 0),
+            (Rating::Good, 600),
+            (Rating::Again, 3 * DAY),
+        ] {
+            let exact = plain.review(&card, rating, now);
+            assert!(exact.log.scheduled_secs < 3 * DAY);
+            assert_eq!(fuzzed.review(&card, rating, now), exact);
+            card = exact.card;
+        }
+    }
+
+    #[test]
+    fn fuzzed_previews_match_the_review_whenever_it_happens() {
+        let fuzzed = fuzzing(Config::default());
+        let card = graduated(&fuzzed);
+        let preview = fuzzed.preview(&card, card.due);
+        for rating in Rating::ALL {
+            // The learner answers a while after the buttons were drawn.
+            let later = fuzzed.review(&card, rating, card.due + 45);
+            let shown = preview.get(rating).log.scheduled_secs;
+            assert_eq!(later.log.scheduled_secs, shown, "{rating:?}");
+        }
+    }
+
+    #[test]
+    fn fuzz_never_exceeds_the_maximum_interval_and_keeps_to_the_day_boundary() {
+        let config = Config {
+            maximum_interval_days: 10,
+            day_boundary: Some(NEW_YORK_4AM),
+            ..Config::default()
+        };
+        let fuzzed = fuzzing(config);
+        let day_start = 20 * DAY + 9 * HOUR;
+        let mut card = graduated(&fuzzed);
+        for visit in 0..40 {
+            let now = card.due.max(day_start) + visit * 977;
+            card = fuzzed.review(&card, Rating::Easy, now).card;
+            assert!(card.due - now <= 10 * DAY);
+            assert_eq!((card.due - day_start).rem_euclid(DAY), 0);
+        }
     }
 
     #[test]

@@ -1294,6 +1294,607 @@
           }
         }
       ]
+    },
+    {
+      "name": "fuzz-default-config",
+      "description": "Interval fuzz on: intervals of three days or more move within their fuzz range; steps and shorter intervals do not.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "fuzz_intervals": true
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 1000,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 1600,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1600,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 174400,
+            "scheduled_secs": 172800,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "rating": "good",
+          "at": 174900,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 10.989536338156181,
+            "difficulty": 2.1043313908464474,
+            "due": 1038900,
+            "scheduled_secs": 864000,
+            "lapses": 0,
+            "elapsed_days": 2.005787037037037,
+            "retrievability": 0.9093069424424288
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 1125377,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 77.20580024412058,
+            "difficulty": 1.0,
+            "due": 7518977,
+            "scheduled_secs": 6393600,
+            "lapses": 0,
+            "elapsed_days": 11.000891203703704,
+            "retrievability": 0.8999290357270366
+          }
+        },
+        {
+          "rating": "good",
+          "at": 5445380,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 222.80715210227572,
+            "difficulty": 1.0,
+            "due": 24626180,
+            "scheduled_secs": 19180800,
+            "lapses": 0,
+            "elapsed_days": 50.000034722222225,
+            "retrievability": 0.9270005210783909
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 20137701,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 463.17836493936557,
+            "difficulty": 4.010608969296839,
+            "due": 60745701,
+            "scheduled_secs": 40608000,
+            "lapses": 0,
+            "elapsed_days": 170.05001157407406,
+            "retrievability": 0.9174699048518632
+          }
+        },
+        {
+          "rating": "again",
+          "at": 46057701,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 6.182967686221682,
+            "difficulty": 8.016556265363716,
+            "due": 46058301,
+            "scheduled_secs": 600,
+            "lapses": 1,
+            "elapsed_days": 300.0,
+            "retrievability": 0.9269937960697834
+          }
+        },
+        {
+          "rating": "good",
+          "at": 46058301,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 6.182967686221682,
+            "difficulty": 8.00376807839519,
+            "due": 46403901,
+            "scheduled_secs": 345600,
+            "lapses": 1,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.999830320775932
+          }
+        },
+        {
+          "rating": "good",
+          "at": 46231101,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 9.17584623682146,
+            "difficulty": 7.990992679613633,
+            "due": 47181501,
+            "scheduled_secs": 950400,
+            "lapses": 1,
+            "elapsed_days": 2.0,
+            "retrievability": 0.9584162769078619
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 46749510,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 23.187311081659843,
+            "difficulty": 7.304904422178478,
+            "due": 48563910,
+            "scheduled_secs": 1814400,
+            "lapses": 1,
+            "elapsed_days": 6.000104166666667,
+            "retrievability": 0.9264632455673666
+          }
+        },
+        {
+          "rating": "good",
+          "at": 48909510,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 52.0265345680549,
+            "difficulty": 7.292827887053138,
+            "due": 53229510,
+            "scheduled_secs": 4320000,
+            "lapses": 1,
+            "elapsed_days": 25.0,
+            "retrievability": 0.8947459250932539
+          }
+        }
+      ]
+    },
+    {
+      "name": "fuzz-second-item-same-session",
+      "description": "The same ratings as fuzz-default-config, each a few seconds later: a different item in the same sessions gets different days.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "fuzz_intervals": true
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 1013,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 1613,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1613,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 174413,
+            "scheduled_secs": 172800,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "rating": "good",
+          "at": 174913,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 10.989536338156181,
+            "difficulty": 2.1043313908464474,
+            "due": 1038913,
+            "scheduled_secs": 864000,
+            "lapses": 0,
+            "elapsed_days": 2.005787037037037,
+            "retrievability": 0.9093069424424288
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 1125390,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 77.20580024412058,
+            "difficulty": 1.0,
+            "due": 7778190,
+            "scheduled_secs": 6652800,
+            "lapses": 0,
+            "elapsed_days": 11.000891203703704,
+            "retrievability": 0.8999290357270366
+          }
+        },
+        {
+          "rating": "good",
+          "at": 5445393,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 222.80715210227572,
+            "difficulty": 1.0,
+            "due": 24453393,
+            "scheduled_secs": 19008000,
+            "lapses": 0,
+            "elapsed_days": 50.000034722222225,
+            "retrievability": 0.9270005210783909
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 20137714,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 463.17836493936557,
+            "difficulty": 4.010608969296839,
+            "due": 58326514,
+            "scheduled_secs": 38188800,
+            "lapses": 0,
+            "elapsed_days": 170.05001157407406,
+            "retrievability": 0.9174699048518632
+          }
+        },
+        {
+          "rating": "again",
+          "at": 46057714,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 6.182967686221682,
+            "difficulty": 8.016556265363716,
+            "due": 46058314,
+            "scheduled_secs": 600,
+            "lapses": 1,
+            "elapsed_days": 300.0,
+            "retrievability": 0.9269937960697834
+          }
+        },
+        {
+          "rating": "good",
+          "at": 46058314,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 6.182967686221682,
+            "difficulty": 8.00376807839519,
+            "due": 46749514,
+            "scheduled_secs": 691200,
+            "lapses": 1,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.999830320775932
+          }
+        },
+        {
+          "rating": "good",
+          "at": 46231114,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 9.17584623682146,
+            "difficulty": 7.990992679613633,
+            "due": 47095114,
+            "scheduled_secs": 864000,
+            "lapses": 1,
+            "elapsed_days": 2.0,
+            "retrievability": 0.9584162769078619
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 46749523,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 23.187311081659843,
+            "difficulty": 7.304904422178478,
+            "due": 48563923,
+            "scheduled_secs": 1814400,
+            "lapses": 1,
+            "elapsed_days": 6.000104166666667,
+            "retrievability": 0.9264632455673666
+          }
+        },
+        {
+          "rating": "good",
+          "at": 48909523,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 52.0265345680549,
+            "difficulty": 7.292827887053138,
+            "due": 53575123,
+            "scheduled_secs": 4665600,
+            "lapses": 1,
+            "elapsed_days": 25.0,
+            "retrievability": 0.8947459250932539
+          }
+        }
+      ]
+    },
+    {
+      "name": "fuzz-capped-interval",
+      "description": "Fuzz with a 21-day cap and no steps: the fuzz range is cut off at the cap.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [],
+        "relearning_steps": [],
+        "maximum_interval_days": 21,
+        "fuzz_intervals": true
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 5,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 864005,
+            "scheduled_secs": 864000,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 691205,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 65.62422616189995,
+            "difficulty": 1.0,
+            "due": 2332805,
+            "scheduled_secs": 1641600,
+            "lapses": 0,
+            "elapsed_days": 8.0,
+            "retrievability": 0.9024733005284542
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 2505605,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 198.3373975676838,
+            "difficulty": 1.0,
+            "due": 4320005,
+            "scheduled_secs": 1814400,
+            "lapses": 0,
+            "elapsed_days": 21.0,
+            "retrievability": 0.9587980516971424
+          }
+        },
+        {
+          "rating": "good",
+          "at": 4233606,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 260.0620451367106,
+            "difficulty": 1.0,
+            "due": 6048006,
+            "scheduled_secs": 1814400,
+            "lapses": 0,
+            "elapsed_days": 20.000011574074072,
+            "retrievability": 0.9855686954320169
+          }
+        },
+        {
+          "rating": "good",
+          "at": 6134406,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 325.4602273583032,
+            "difficulty": 1.0,
+            "due": 7862406,
+            "scheduled_secs": 1728000,
+            "lapses": 0,
+            "elapsed_days": 22.0,
+            "retrievability": 0.9877896231682418
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 7776006,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 428.6469396661806,
+            "difficulty": 1.0,
+            "due": 9417606,
+            "scheduled_secs": 1641600,
+            "lapses": 0,
+            "elapsed_days": 19.0,
+            "retrievability": 0.9914549153124453
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 9590456,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 538.0806558467214,
+            "difficulty": 1.0,
+            "due": 11404856,
+            "scheduled_secs": 1814400,
+            "lapses": 0,
+            "elapsed_days": 21.000578703703702,
+            "retrievability": 0.9927922618516707
+          }
+        }
+      ]
+    },
+    {
+      "name": "fuzz-with-day-boundary",
+      "description": "Fuzz picks the number of days; the day boundary (UTC-5, 4am) then places the due time at the start of that day.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        },
+        "fuzz_intervals": true
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 936000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 1501200,
+            "scheduled_secs": 565200,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1724400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 41.90162428741123,
+            "difficulty": 1.0,
+            "due": 5216400,
+            "scheduled_secs": 3492000,
+            "lapses": 0,
+            "elapsed_days": 9.125,
+            "retrievability": 0.8933206729200254
+          }
+        },
+        {
+          "rating": "good",
+          "at": 4298400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 135.96489328770278,
+            "difficulty": 1.0,
+            "due": 15930000,
+            "scheduled_secs": 11631600,
+            "lapses": 0,
+            "elapsed_days": 29.791666666666668,
+            "retrievability": 0.9216846999024882
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 10386017,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 253.41337726595935,
+            "difficulty": 4.010608969296839,
+            "due": 31914000,
+            "scheduled_secs": 21527983,
+            "lapses": 0,
+            "elapsed_days": 70.4585300925926,
+            "retrievability": 0.9386189865969545
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 18162017,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 566.4070857372816,
+            "difficulty": 1.9944619617547115,
+            "due": 69498000,
+            "scheduled_secs": 51335983,
+            "lapses": 0,
+            "elapsed_days": 90.0,
+            "retrievability": 0.9549779077232247
+          }
+        }
+      ]
     }
   ]
 }

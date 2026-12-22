@@ -37,6 +37,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Grade from correctness, hints and response time, and keep them in the log | `Scheduler::review_response` |
 | A stricter or looser target for one item | `Card::with_retention` |
 | Make items fall due at the start of the learner's day | `Config::day_boundary` |
+| Spread out items that would fall due on the same day | `Config::fuzz_intervals` |
 | Show next intervals on answer buttons | `Scheduler::preview` |
 | Probability of recall now, or at a future date such as an exam | `Scheduler::retrievability` |
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
@@ -101,6 +102,25 @@ let due_today = cards.iter().filter(|card| card.due < end_of_today);
 - There is no time-zone database. Pass the learner's current UTC offset and
   rebuild the scheduler when it changes; across a daylight-saving change,
   due times already stored sit an hour off the new boundary.
+
+## Interval fuzz
+
+Items learned in one sitting tend to come back in one sitting, again and
+again. Set `fuzz_intervals: true` in the `Config` and each long interval is
+moved by a small amount: a day either way for short intervals, about 5% for
+long ones (30 days becomes 27 to 33). Intervals under three days and
+learning steps are not touched.
+
+The amount is not random. It is worked out from the card's state before the
+review and the rating, which means:
+
+- `preview` shows exactly the interval `review` will set;
+- `replay` rebuilds the same due times;
+- every language implementation picks the same day.
+
+Two items with identical histories to the second get the same amount. That
+only happens for items first reviewed in the same second, such as a scripted
+import that also records reviews.
 
 ## Fitting parameters to a learner
 
@@ -175,7 +195,6 @@ which every language implementation must pass:
 - An uncertainty estimate on the memory state; FSRS does not produce one.
 - A deadline-aware policy. Apps can raise an item's target before a deadline
   using `Scheduler::retrievability` at the deadline date.
-- Interval fuzz, to spread items that would otherwise fall due together.
 - Learner confidence ratings; store them next to the log if you collect them.
 - Interleaving and prerequisite ordering, which belong to the app's
   sequencing layer.

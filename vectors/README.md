@@ -6,7 +6,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | File | Source | Covers |
 | --- | --- | --- |
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
-| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, clock skew, non-default parameters |
+| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, clock skew, non-default parameters |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
@@ -51,6 +51,8 @@ fitting.
   time minus UTC, and the local hour at which their day starts. With one
   set, a long interval of `n` days falls due at the start of the learner's
   day `n` days after the day of the review.
+- `config.fuzz_intervals` is absent or `false` for none, or `true` to apply
+  interval fuzz, specified below.
 - `rating` is `again`, `hard`, `good` or `easy`.
 
 ## Running a scenario
@@ -81,6 +83,52 @@ equality of floating-point values is not required.
 One more rule, which needs no extra data: where a scenario's timestamps are
 strictly increasing, replaying its reviews onto the new card must give the
 final card, in whatever order the reviews are supplied.
+
+## Interval fuzz
+
+With `fuzz_intervals` on, a long interval is moved by a few days so that
+items reviewed together do not all fall due together. The day is chosen by a
+hash, not a random number generator, so every implementation picks the same
+one. All of it is integer arithmetic.
+
+Start from `days`, the interval after rounding and clamping to 1 and
+`maximum_interval_days`, and before any day boundary is applied.
+
+1. If `days < 3`, the interval is unchanged.
+2. Otherwise find the range, in 200ths of a day (`/` is integer division):
+
+   ```text
+   spread   = 200 + 15 * clamp(2 * days - 5, 0, 9)
+                  + 20 * clamp(days - 7, 0, 13)
+                  + 10 * max(days - 20, 0)
+   longest  = min((200 * days + spread + 100) / 200, maximum_interval_days)
+   shortest = min(max((200 * days - spread + 100) / 200, 2), longest)
+   ```
+
+3. Hash five values from the card as it was before the review, each as an
+   unsigned 64-bit integer (two's complement for negative times), in this
+   order: `due`; the time of the last review, or the time of this review if
+   there was none; the number of reviews so far; `lapses`; and the rating as
+   1 (`again`) to 4 (`easy`).
+
+   ```text
+   hash = 0
+   for each value: hash = mix(hash XOR value)
+
+   mix(x):                       # SplitMix64; all arithmetic wraps at 64 bits
+     z = x + 0x9E3779B97F4A7C15
+     z = (z XOR (z >> 30)) * 0xBF58476D1CE4E5B9
+     z = (z XOR (z >> 27)) * 0x94D049BB133111EB
+     return z XOR (z >> 31)
+   ```
+
+   Check: `mix(0)` is `0xE220A8397B1DCDAF`.
+
+4. The interval is `shortest + hash mod (longest - shortest + 1)` days.
+
+The time of the review itself is not hashed except for a first review, so a
+preview shows the interval the review will set, however long the learner
+takes to answer.
 
 ## Changing the vectors
 

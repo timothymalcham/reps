@@ -59,6 +59,7 @@ fn scheduler(scenario: &Value) -> Scheduler {
                 utc_offset_secs: boundary["utc_offset_secs"].as_i64().unwrap() as i32,
                 rollover_hour: boundary["rollover_hour"].as_u64().unwrap() as u8,
             }),
+        fuzz_intervals: config.get("fuzz_intervals") == Some(&Value::Bool(true)),
     };
     let model = match scenario["parameters"].as_array() {
         Some(parameters) => {
