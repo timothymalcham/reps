@@ -9,7 +9,8 @@ app, a course, a quiz feature or a habit tracker.
 - **Policy:** the next review falls due when predicted recall decays to a
   target you choose (default 90%), globally or per item.
 - **Replaceable:** the model sits behind the `MemoryModel` trait, separate
-  from scheduling policy.
+  from scheduling policy. Replay and calibration work with any model;
+  fitting is specific to FSRS-6.
 - **Personalised:** the `fit` feature fits the model's parameters to a
   learner's own review history.
 - **No dependencies** by default. The `serde` feature derives
@@ -41,6 +42,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
 | Fit the model to a learner's history (`fit` feature) | `fit::fit` |
 | Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
+| Score a different model on recorded history | `calibration::predictions` |
 | Pass/fail items such as habits | `Rating::from_recall` |
 
 `cargo run --example flashcards` shows these together.
@@ -78,7 +80,8 @@ let histories: Vec<Vec<reps::ReviewLog>> = load_histories(learner);
 let fitted = fit(&histories, &Options::default());
 if fitted.outcome == Outcome::Fitted {
     let scheduler = Scheduler::with_model(fitted.model, Config::default())?;
-    // Rebuild each item so it picks up the new schedule.
+    // Rebuild each item so it picks up the new schedule. Start from a new
+    // card carrying the item's own retention target, if it has one.
     let card = scheduler.replay(Card::new(first_seen), &histories[0]);
 }
 ```
@@ -100,8 +103,9 @@ if fitted.outcome == Outcome::Fitted {
   Fitting is deterministic and takes milliseconds per thousand reviews in a
   release build.
 - `Fit::loss` is measured on the fitted reviews. To judge a fit honestly,
-  hold some items out and compare `calibration::log_loss` under the fitted
-  and default models.
+  hold some items out and compare `calibration::log_loss` over
+  `calibration::predictions(&model, history)` for the fitted and default
+  models.
 
 Refit as history grows; a learner's parameters drift slowly, so on the order
 of every few hundred new reviews is plenty. The method follows the optimizer

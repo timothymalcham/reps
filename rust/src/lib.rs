@@ -38,10 +38,12 @@ mod card;
 pub mod fit;
 mod fsrs;
 pub mod grading;
+mod history;
 mod model;
 mod scheduler;
 
 pub use card::{Card, Phase, Rating, Retention, RetentionError, ReviewLog, SECS_PER_DAY};
 pub use fsrs::{Fsrs, ParameterError, PARAMETER_COUNT};
+pub use history::Observation;
 pub use model::{MemoryModel, MemoryState};
 pub use scheduler::{Config, ConfigError, Preview, QueueOrder, Reviewed, Scheduler};

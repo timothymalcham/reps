@@ -3,6 +3,7 @@
 use std::fmt;
 
 use crate::grading::Response;
+use crate::history;
 use crate::model::MemoryState;
 
 /// Seconds in a day.
@@ -222,9 +223,7 @@ impl ReviewLog {
     /// less than a day after the previous one: the forgetting curve is fit to
     /// recall across days, and same-session outcomes would swamp the scores.
     pub fn prediction(&self) -> Option<(f64, bool)> {
-        if self.elapsed_days? < 1.0 {
-            return None;
-        }
-        Some((self.retrievability?, self.rating.is_recall()))
+        history::is_scored(self.elapsed_days?)
+            .then_some((self.retrievability?, self.rating.is_recall()))
     }
 }

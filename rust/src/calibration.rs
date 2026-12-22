@@ -1,6 +1,7 @@
 //! Measuring how well predicted recall matches what learners actually did.
 //!
-//! Feed these the pairs from [`ReviewLog::prediction`](crate::ReviewLog::prediction):
+//! Feed these the pairs from [`ReviewLog::prediction`](crate::ReviewLog::prediction),
+//! or from [`predictions`] to score a different model on the same history:
 //!
 //! ```
 //! # let logs: Vec<reps::ReviewLog> = Vec::new();
@@ -14,13 +15,43 @@
 //!
 //! Every function skips NaN predictions and clamps the rest to `[0, 1]`.
 
+use crate::history::{Observation, Timeline};
+use crate::model::MemoryModel;
+
+/// Predictions are kept this far from 0 and 1 before taking logarithms.
+pub(crate) const PROBABILITY_MARGIN: f64 = 1e-9;
+
+/// Negative log-likelihood of one outcome under one prediction.
+pub(crate) fn review_loss(predicted: f64, recalled: bool) -> f64 {
+    let p = predicted.clamp(PROBABILITY_MARGIN, 1.0 - PROBABILITY_MARGIN);
+    -if recalled { p.ln() } else { (1.0 - p).ln() }
+}
+
+/// What `model` predicts for one item's review history: a
+/// `(predicted recall, recalled)` pair for every review a day or more after
+/// the previous one, oldest first. Reviews may be given in any order.
+///
+/// Use this to score a model other than the one the logs were recorded
+/// under, for example to compare a newly fitted model with the old one on
+/// held-out items. The predictions stored in the logs themselves stay as
+/// they were when the reviews happened.
+pub fn predictions<M, H>(model: &M, history: H) -> Vec<(f64, bool)>
+where
+    M: MemoryModel,
+    H: IntoIterator,
+    H::Item: Into<Observation>,
+{
+    let mut predictions = Vec::new();
+    Timeline::new(history).score(model, |predicted, recalled| {
+        predictions.push((predicted, recalled))
+    });
+    predictions
+}
+
 /// Mean negative log-likelihood of the outcomes; lower is better. `None` if
 /// there are no predictions.
 pub fn log_loss(predictions: impl IntoIterator<Item = (f64, bool)>) -> Option<f64> {
-    mean(sanitized(predictions).map(|(p, recalled)| {
-        let p = p.clamp(1e-9, 1.0 - 1e-9);
-        -if recalled { p.ln() } else { (1.0 - p).ln() }
-    }))
+    mean(sanitized(predictions).map(|(p, recalled)| review_loss(p, recalled)))
 }
 
 /// Mean squared error of the predicted probabilities; lower is better. `None`

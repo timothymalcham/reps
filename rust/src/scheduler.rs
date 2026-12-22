@@ -6,6 +6,7 @@ use std::fmt;
 use crate::card::{Card, Phase, Rating, Retention, ReviewLog, SECS_PER_DAY};
 use crate::fsrs::Fsrs;
 use crate::grading::{GradingPolicy, Response};
+use crate::history::{elapsed_days, Observation, Timeline};
 use crate::model::MemoryModel;
 
 /// Scheduling policy settings.
@@ -293,17 +294,28 @@ impl<M: MemoryModel> Scheduler<M> {
         }
     }
 
-    /// Rebuilds an item's state by applying its review history, oldest
-    /// first, to `card` as it was before those reviews (normally a
-    /// [`Card::new`] carrying the item's retention target, if it has one).
+    /// Rebuilds an item's state by applying its review history to `card` as
+    /// it was before those reviews: normally a [`Card::new`], carrying the
+    /// item's retention target if it has one, or the rebuilt item reverts to
+    /// the configured target.
     ///
     /// Use this after changing model parameters or policy, so existing items
-    /// pick up the new schedule. Only each log's rating and time are used;
-    /// intervals are recomputed under the current policy.
-    pub fn replay<'a>(&self, card: Card, history: impl IntoIterator<Item = &'a ReviewLog>) -> Card {
-        history.into_iter().fold(card, |card, log| {
-            self.review(&card, log.rating, log.reviewed_at).card
-        })
+    /// pick up the new schedule. `history` holds [`ReviewLog`]s or
+    /// `(Rating, reviewed_at)` pairs in any order; only each review's rating
+    /// and time are used, and intervals are recomputed under the current
+    /// policy. To refresh predictions as well, see
+    /// [`calibration::predictions`](crate::calibration::predictions).
+    pub fn replay<H>(&self, card: Card, history: H) -> Card
+    where
+        H: IntoIterator,
+        H::Item: Into<Observation>,
+    {
+        Timeline::new(history)
+            .reviews()
+            .iter()
+            .fold(card, |card, review| {
+                self.review(&card, review.rating, review.reviewed_at).card
+            })
     }
 
     /// The due items among `items`, in the order they should be studied.
@@ -343,10 +355,6 @@ impl<M: MemoryModel> Scheduler<M> {
     }
 }
 
-fn elapsed_days(last_review: i64, now: i64) -> f64 {
-    now.saturating_sub(last_review).max(0) as f64 / SECS_PER_DAY as f64
-}
-
 /// The next `(step, delay in seconds)` within `steps`, or `None` when the
 /// item graduates to long intervals.
 fn next_step(steps: &[i64], step: u32, rating: Rating) -> Option<(u32, i64)> {
@@ -375,6 +383,7 @@ fn next_step(steps: &[i64], step: u32, rating: Rating) -> Option<(u32, i64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::MemoryState;
 
     const DAY: i64 = SECS_PER_DAY;
 
@@ -516,6 +525,42 @@ mod tests {
         }
         assert_eq!(s.replay(new, &logs), card);
         assert_ne!(s.replay(Card::new(0), &logs).due, card.due);
+
+        // History order does not matter, and plain pairs work as well as logs.
+        let reversed: Vec<(Rating, i64)> = logs
+            .iter()
+            .rev()
+            .map(|log| (log.rating, log.reviewed_at))
+            .collect();
+        assert_eq!(s.replay(new, reversed), card);
+    }
+
+    #[test]
+    fn rescoring_a_history_reproduces_the_logged_predictions() {
+        let s = Scheduler::default();
+        let mut card = Card::new(0);
+        let mut logs = Vec::new();
+        for (rating, at) in [
+            (Rating::Good, 0),
+            (Rating::Good, 600),
+            (Rating::Hard, 4 * DAY),
+            (Rating::Again, 30 * DAY),
+            (Rating::Good, 30 * DAY + 600),
+            (Rating::Easy, 33 * DAY),
+        ] {
+            let reviewed = s.review(&card, rating, at);
+            card = reviewed.card;
+            logs.push(reviewed.log);
+        }
+        let logged: Vec<(f64, bool)> = logs.iter().filter_map(|log| log.prediction()).collect();
+        assert_eq!(logged.len(), 3);
+        assert_eq!(crate::calibration::predictions(s.model(), &logs), logged);
+
+        // A different model predicts differently for the same history.
+        let mut parameters = Fsrs::DEFAULT_PARAMETERS;
+        parameters[20] = 0.5;
+        let other = Fsrs::new(parameters).unwrap();
+        assert_ne!(crate::calibration::predictions(&other, &logs), logged);
     }
 
     #[test]
@@ -628,6 +673,87 @@ mod tests {
             s.due_queue(items, now, QueueOrder::DueTime),
             ["learning", "strong", "weak", "new"]
         );
+    }
+
+    /// A second, trivial memory model: stability starts at one day, doubles
+    /// on recall and resets on a lapse. The interval is the stability, or a
+    /// fixed value when one is given.
+    struct Doubling {
+        interval: Option<f64>,
+    }
+
+    impl MemoryModel for Doubling {
+        fn retrievability(&self, state: &MemoryState, elapsed_days: f64) -> f64 {
+            0.5f64.powf(elapsed_days / state.stability)
+        }
+        fn initial_state(&self, _: Rating) -> MemoryState {
+            MemoryState {
+                stability: 1.0,
+                difficulty: 5.0,
+            }
+        }
+        fn next_state(&self, state: &MemoryState, _: f64, rating: Rating) -> MemoryState {
+            let stability = if rating.is_recall() {
+                state.stability * 2.0
+            } else {
+                1.0
+            };
+            MemoryState {
+                stability,
+                ..*state
+            }
+        }
+        fn interval(&self, state: &MemoryState, _: f64) -> f64 {
+            self.interval.unwrap_or(state.stability)
+        }
+    }
+
+    #[test]
+    fn scheduling_policy_works_with_any_memory_model() {
+        let s = Scheduler::with_model(Doubling { interval: None }, Config::default()).unwrap();
+        let learning = s.review(&Card::new(0), Rating::Good, 0).card;
+        assert_eq!((learning.phase, learning.due), (Phase::Learning, 600));
+        let review = s.review(&learning, Rating::Good, 600).card;
+        assert_eq!((review.phase, review.due - 600), (Phase::Review, 2 * DAY));
+        assert_eq!(s.retrievability(&review, 600 + 2 * DAY), Some(0.5));
+        let longer = s.review(&review, Rating::Good, review.due).card;
+        assert_eq!(longer.due - review.due, 4 * DAY);
+        let lapse = s.review(&longer, Rating::Again, longer.due).card;
+        assert_eq!(
+            (lapse.phase, lapse.lapses, lapse.due - longer.due),
+            (Phase::Relearning, 1, 600)
+        );
+        let relearned = s.review(&lapse, Rating::Good, lapse.due).card;
+        assert_eq!(
+            (relearned.phase, relearned.due - lapse.due),
+            (Phase::Review, 2 * DAY)
+        );
+    }
+
+    #[test]
+    fn an_unusable_interval_from_the_model_is_bounded() {
+        let config = Config {
+            maximum_interval_days: 100,
+            ..Config::default()
+        };
+        let scheduled_days = |interval: f64| {
+            let s = Scheduler::with_model(
+                Doubling {
+                    interval: Some(interval),
+                },
+                config.clone(),
+            );
+            s.unwrap()
+                .review(&Card::new(0), Rating::Easy, 0)
+                .log
+                .scheduled_secs
+                / DAY
+        };
+        assert_eq!(scheduled_days(f64::NAN), 1);
+        assert_eq!(scheduled_days(-5.0), 1);
+        assert_eq!(scheduled_days(0.2), 1);
+        assert_eq!(scheduled_days(f64::INFINITY), 100);
+        assert_eq!(scheduled_days(41.6), 42);
     }
 
     #[test]

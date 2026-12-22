@@ -7,7 +7,7 @@
 #![cfg(feature = "fit")]
 
 use reps::fit::{fit, Fit, Options, Outcome};
-use reps::{calibration, Card, Config, Fsrs, MemoryModel, Phase, Rating, ReviewLog, Scheduler};
+use reps::{calibration, Card, Fsrs, MemoryModel, Phase, Rating, ReviewLog, Scheduler};
 
 /// A learner who forgets faster than the population, on a steeper curve.
 const FAST_FORGETTER: [f64; 21] = [
@@ -94,21 +94,11 @@ fn simulate(truth: &Fsrs, items: usize, reviews: usize, seed: u64) -> Vec<Vec<Re
         .collect()
 }
 
-/// Log loss of `model`'s predictions over `histories`, measured the way an
-/// app would: replay through a scheduler and score the logs.
+/// Log loss of `model`'s predictions over `histories`.
 fn log_loss(model: &Fsrs, histories: &[Vec<ReviewLog>]) -> f64 {
-    let scheduler = Scheduler::with_model(model, Config::default()).unwrap();
-    let predictions = histories.iter().flat_map(|history| {
-        let mut card = Card::new(history[0].reviewed_at);
-        history
-            .iter()
-            .filter_map(|log| {
-                let reviewed = scheduler.review(&card, log.rating, log.reviewed_at);
-                card = reviewed.card;
-                reviewed.log.prediction()
-            })
-            .collect::<Vec<_>>()
-    });
+    let predictions = histories
+        .iter()
+        .flat_map(|history| calibration::predictions(model, history));
     calibration::log_loss(predictions).unwrap()
 }
 
