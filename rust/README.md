@@ -122,16 +122,15 @@ each `ReviewLog`.
 
 ## Correctness
 
-`tests/fit.rs` simulates learners whose memory follows known non-default
-parameters and checks that fitting lowers log loss on held-out items, that
-small histories stay near the defaults, and that results are always valid
-parameters. The fitting gradients are checked against finite differences.
+`tests/conformance.rs` runs the shared vectors in [`../vectors`](../vectors),
+which every language implementation must pass:
 
-`tests/reference.rs` replays four review histories and compares stability,
-difficulty, due time and phase after every review with the Python reference
-implementation (`fsrs` 6.3.4). One deliberate difference: the reference
-truncates elapsed time to whole days, and this crate uses the exact elapsed
-time.
+- **Reference vectors** come from the Python reference implementation
+  (`fsrs` 6.3.4): four review histories, checked for stability, difficulty,
+  due time and phase after every review.
+- **Canonical vectors** cover what the reference does not have, such as
+  per-item retention targets and exact elapsed time: the reference truncates
+  elapsed time to whole days, and this crate deliberately does not.
 
 ## Not included
 

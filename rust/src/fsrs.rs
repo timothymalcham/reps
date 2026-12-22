@@ -1,7 +1,7 @@
 //! FSRS-6, the default [`MemoryModel`].
 //!
 //! The formulas and default parameters follow the open-source FSRS reference
-//! implementations; `tests/reference.rs` checks this file against vectors
+//! implementations; `tests/conformance.rs` checks this file against vectors
 //! produced by the Python reference (`fsrs` 6.3.4).
 //!
 //! The formulas are written once, in [`Formulas`], over any [`Scalar`]:

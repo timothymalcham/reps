@@ -1,0 +1,541 @@
+{
+  "format": 1,
+  "source": "Python fsrs 6.3.4, fuzzing disabled",
+  "scenarios": [
+    {
+      "name": "default-config",
+      "description": "Learning steps, growing intervals, a lapse and relearning, a long overdue review and an early one.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 0,
+          "expect": {
+            "phase": "learning",
+            "stability": 2.3065,
+            "difficulty": 2.118103970459016,
+            "due": 600
+          }
+        },
+        {
+          "rating": "good",
+          "at": 600,
+          "expect": {
+            "phase": "review",
+            "stability": 2.3065,
+            "difficulty": 2.111214235785395,
+            "due": 173400
+          }
+        },
+        {
+          "rating": "good",
+          "at": 173400,
+          "expect": {
+            "phase": "review",
+            "stability": 10.971048263078135,
+            "difficulty": 2.1043313908464483,
+            "due": 1123800
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1123800,
+          "expect": {
+            "phase": "review",
+            "stability": 46.316858440073425,
+            "difficulty": 2.0974554287524403,
+            "due": 5098200
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 5098200,
+          "expect": {
+            "phase": "review",
+            "stability": 116.48998898113136,
+            "difficulty": 4.739151024325689,
+            "due": 15120600
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 15120600,
+          "expect": {
+            "phase": "review",
+            "stability": 448.6004029866601,
+            "difficulty": 2.966448821514439,
+            "due": 53914200
+          }
+        },
+        {
+          "rating": "again",
+          "at": 53914200,
+          "expect": {
+            "phase": "relearning",
+            "stability": 6.517072673000126,
+            "difficulty": 7.67334792507665,
+            "due": 53914800
+          }
+        },
+        {
+          "rating": "again",
+          "at": 53914800,
+          "expect": {
+            "phase": "relearning",
+            "stability": 2.045340161773879,
+            "difficulty": 9.220473653503642,
+            "due": 53915400
+          }
+        },
+        {
+          "rating": "good",
+          "at": 53915400,
+          "expect": {
+            "phase": "review",
+            "stability": 2.0502382281263505,
+            "difficulty": 9.206481549146977,
+            "due": 54088200
+          }
+        },
+        {
+          "rating": "good",
+          "at": 54088200,
+          "expect": {
+            "phase": "review",
+            "stability": 3.7770287319243843,
+            "difficulty": 9.192503436894668,
+            "due": 54433800
+          }
+        },
+        {
+          "rating": "good",
+          "at": 88648200,
+          "expect": {
+            "phase": "review",
+            "stability": 21.67539200483945,
+            "difficulty": 9.178539302754611,
+            "due": 90549000
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 88821000,
+          "expect": {
+            "phase": "review",
+            "stability": 24.732521688298956,
+            "difficulty": 8.889273787100532,
+            "due": 90981000
+          }
+        },
+        {
+          "rating": "again",
+          "at": 90981000,
+          "expect": {
+            "phase": "relearning",
+            "stability": 2.0655564530276473,
+            "difficulty": 9.620140216055031,
+            "due": 90981600
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 90981600,
+          "expect": {
+            "phase": "relearning",
+            "stability": 2.0655564530276473,
+            "difficulty": 9.733059743248235,
+            "due": 90982500
+          }
+        },
+        {
+          "rating": "good",
+          "at": 90982500,
+          "expect": {
+            "phase": "review",
+            "stability": 2.069163380013641,
+            "difficulty": 9.718555052801825,
+            "due": 91155300
+          }
+        }
+      ]
+    },
+    {
+      "name": "no-steps-lower-retention-capped-interval",
+      "description": "No learning or relearning steps, an 85% target and a 180-day cap.",
+      "config": {
+        "desired_retention": 0.85,
+        "learning_steps": [],
+        "relearning_steps": [],
+        "maximum_interval_days": 180
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "again",
+          "at": 0,
+          "expect": {
+            "phase": "review",
+            "stability": 0.212,
+            "difficulty": 6.4133,
+            "due": 86400
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 86400,
+          "expect": {
+            "phase": "review",
+            "stability": 1.219217274379578,
+            "difficulty": 7.604209769076838,
+            "due": 259200
+          }
+        },
+        {
+          "rating": "good",
+          "at": 345600,
+          "expect": {
+            "phase": "review",
+            "stability": 5.051299363917064,
+            "difficulty": 7.5918339286046,
+            "due": 1209600
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 518400,
+          "expect": {
+            "phase": "review",
+            "stability": 11.460355556004654,
+            "difficulty": 6.772365417380022,
+            "due": 2419200
+          }
+        },
+        {
+          "rating": "again",
+          "at": 3974400,
+          "expect": {
+            "phase": "review",
+            "stability": 1.7397537920223278,
+            "difficulty": 8.924326829904814,
+            "due": 4233600
+          }
+        },
+        {
+          "rating": "good",
+          "at": 4060800,
+          "expect": {
+            "phase": "review",
+            "stability": 2.9054425609808217,
+            "difficulty": 8.910630872371748,
+            "due": 4579200
+          }
+        },
+        {
+          "rating": "good",
+          "at": 12700800,
+          "expect": {
+            "phase": "review",
+            "stability": 16.075473876960604,
+            "difficulty": 8.896948610796214,
+            "due": 15379200
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 15379200,
+          "expect": {
+            "phase": "review",
+            "stability": 49.17778461904523,
+            "difficulty": 8.513588608015883,
+            "due": 23500800
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 23500800,
+          "expect": {
+            "phase": "review",
+            "stability": 148.02652214334393,
+            "difficulty": 8.002127556882495,
+            "due": 39052800
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 39052800,
+          "expect": {
+            "phase": "review",
+            "stability": 371.2813552480956,
+            "difficulty": 7.319760056545313,
+            "due": 54604800
+          }
+        }
+      ]
+    },
+    {
+      "name": "same-day-reviews",
+      "description": "Reviews minutes and hours apart in the long-interval phase, at a 95% target.",
+      "config": {
+        "desired_retention": 0.95,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 0,
+          "expect": {
+            "phase": "review",
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 259200
+          }
+        },
+        {
+          "rating": "good",
+          "at": 3600,
+          "expect": {
+            "phase": "review",
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 262800
+          }
+        },
+        {
+          "rating": "again",
+          "at": 10800,
+          "expect": {
+            "phase": "relearning",
+            "stability": 2.5625081682260777,
+            "difficulty": 7.0269895692968385,
+            "due": 11400
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 11100,
+          "expect": {
+            "phase": "relearning",
+            "stability": 2.5625081682260777,
+            "difficulty": 8.011605503110008,
+            "due": 12000
+          }
+        },
+        {
+          "rating": "good",
+          "at": 12000,
+          "expect": {
+            "phase": "review",
+            "stability": 2.5625081682260777,
+            "difficulty": 7.998822266903736,
+            "due": 98400
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 444000,
+          "expect": {
+            "phase": "review",
+            "stability": 12.860047131260414,
+            "difficulty": 7.315350292682166,
+            "due": 876000
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 444060,
+          "expect": {
+            "phase": "review",
+            "stability": 12.860047131260414,
+            "difficulty": 8.203032788902897,
+            "due": 876060
+          }
+        }
+      ]
+    },
+    {
+      "name": "three-learning-steps-two-relearning-steps",
+      "description": "Longer step lists: Hard repeats a step, Again restarts them.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          300,
+          3600
+        ],
+        "relearning_steps": [
+          120,
+          1200
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "hard",
+          "at": 0,
+          "expect": {
+            "phase": "learning",
+            "stability": 1.2931,
+            "difficulty": 5.112170705601056,
+            "due": 180
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 180,
+          "expect": {
+            "phase": "learning",
+            "stability": 1.2931,
+            "difficulty": 6.7404595108297,
+            "due": 360
+          }
+        },
+        {
+          "rating": "good",
+          "at": 360,
+          "expect": {
+            "phase": "learning",
+            "stability": 1.3358997622047517,
+            "difficulty": 6.728947420615708,
+            "due": 660
+          }
+        },
+        {
+          "rating": "again",
+          "at": 660,
+          "expect": {
+            "phase": "learning",
+            "stability": 0.4653455794121078,
+            "difficulty": 8.91005562961076,
+            "due": 720
+          }
+        },
+        {
+          "rating": "good",
+          "at": 720,
+          "expect": {
+            "phase": "learning",
+            "stability": 0.5141893917269943,
+            "difficulty": 8.896373943277986,
+            "due": 1020
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1020,
+          "expect": {
+            "phase": "learning",
+            "stability": 0.5644407567228666,
+            "difficulty": 8.882705938631545,
+            "due": 4620
+          }
+        },
+        {
+          "rating": "good",
+          "at": 4620,
+          "expect": {
+            "phase": "review",
+            "stability": 0.6158132524249088,
+            "difficulty": 8.869051601989751,
+            "due": 91020
+          }
+        },
+        {
+          "rating": "good",
+          "at": 91020,
+          "expect": {
+            "phase": "review",
+            "stability": 1.6783173139017662,
+            "difficulty": 8.8554109196846,
+            "due": 263820
+          }
+        },
+        {
+          "rating": "again",
+          "at": 263820,
+          "expect": {
+            "phase": "relearning",
+            "stability": 0.4617663285128619,
+            "difficulty": 9.609009721802911,
+            "due": 263940
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 263940,
+          "expect": {
+            "phase": "relearning",
+            "stability": 0.4617663285128619,
+            "difficulty": 9.725670802482645,
+            "due": 264600
+          }
+        },
+        {
+          "rating": "good",
+          "at": 264600,
+          "expect": {
+            "phase": "relearning",
+            "stability": 0.5104937512700394,
+            "difficulty": 9.711173500976999,
+            "due": 265800
+          }
+        },
+        {
+          "rating": "good",
+          "at": 265800,
+          "expect": {
+            "phase": "review",
+            "stability": 0.5606499837625994,
+            "difficulty": 9.69669069677286,
+            "due": 352200
+          }
+        },
+        {
+          "rating": "good",
+          "at": 352200,
+          "expect": {
+            "phase": "review",
+            "stability": 1.197821185674596,
+            "difficulty": 9.682222375372925,
+            "due": 438600
+          }
+        }
+      ]
+    }
+  ]
+}
