@@ -1,0 +1,651 @@
+//! Scheduling policy: turns memory-model predictions into due times.
+
+use std::cmp::Ordering;
+use std::fmt;
+
+use crate::card::{Card, Phase, Rating, Retention, ReviewLog, SECS_PER_DAY};
+use crate::fsrs::Fsrs;
+use crate::grading::{GradingPolicy, Response};
+use crate::model::MemoryModel;
+
+/// Scheduling policy settings.
+///
+/// Long intervals are whole days and never shorter than one, the granularity
+/// the model is fit to. For a very weak memory or a very high target this
+/// means predicted recall at the due time can fall below the target: with no
+/// learning steps, a new item rated `Again` is due a day later at about 77%
+/// against a 90% target. Learning and relearning steps exist to strengthen
+/// such items within the session first.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct Config {
+    /// Recall probability at which a review falls due, for items without a
+    /// target of their own.
+    pub desired_retention: Retention,
+    /// Seconds between same-session reviews of a new item. Empty to send new
+    /// items straight to long intervals.
+    pub learning_steps: Vec<i64>,
+    /// Seconds between same-session reviews of a forgotten item.
+    pub relearning_steps: Vec<i64>,
+    /// Longest interval the scheduler will set, in days.
+    pub maximum_interval_days: u32,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            desired_retention: Retention::DEFAULT,
+            learning_steps: vec![60, 600],
+            relearning_steps: vec![600],
+            maximum_interval_days: 36_500,
+        }
+    }
+}
+
+/// A [`Config`] value the scheduler cannot work with.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ConfigError {
+    /// A learning or relearning step is not positive.
+    Step(i64),
+    /// `maximum_interval_days` is zero.
+    MaximumInterval,
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Step(v) => write!(f, "step is {v} seconds, expected a positive duration"),
+            Self::MaximumInterval => f.write_str("maximum interval must be at least 1 day"),
+        }
+    }
+}
+
+impl std::error::Error for ConfigError {}
+
+/// The result of one review.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Reviewed {
+    /// The item's new state. Persist it in place of the old one.
+    pub card: Card,
+    /// A record of the review. Append it to the item's history.
+    pub log: ReviewLog,
+}
+
+/// The outcome of each possible rating, for showing next intervals on answer
+/// buttons before the learner chooses.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Preview {
+    /// Outcome of [`Rating::Again`].
+    pub again: Reviewed,
+    /// Outcome of [`Rating::Hard`].
+    pub hard: Reviewed,
+    /// Outcome of [`Rating::Good`].
+    pub good: Reviewed,
+    /// Outcome of [`Rating::Easy`].
+    pub easy: Reviewed,
+}
+
+impl Preview {
+    /// The outcome for `rating`.
+    pub fn get(&self, rating: Rating) -> &Reviewed {
+        match rating {
+            Rating::Again => &self.again,
+            Rating::Hard => &self.hard,
+            Rating::Good => &self.good,
+            Rating::Easy => &self.easy,
+        }
+    }
+}
+
+/// How [`Scheduler::due_queue`] orders long-interval reviews.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum QueueOrder {
+    /// Items closest to being forgotten first. After a long absence this
+    /// spends limited study time where recall is most at risk.
+    #[default]
+    LowestRetrievability,
+    /// Items that have been due longest first.
+    DueTime,
+}
+
+/// Where a due item sorts in the study queue; variants are in queue order.
+enum QueuePosition {
+    /// In a learning or relearning step, which is time-sensitive.
+    Step { due: i64 },
+    /// A long-interval review; lower `key` is studied sooner.
+    Review { key: f64 },
+    /// Never reviewed.
+    New,
+}
+
+impl QueuePosition {
+    fn group(&self) -> u8 {
+        match self {
+            Self::Step { .. } => 0,
+            Self::Review { .. } => 1,
+            Self::New => 2,
+        }
+    }
+
+    fn cmp(&self, other: &Self) -> Ordering {
+        match (self, other) {
+            (Self::Step { due: a }, Self::Step { due: b }) => a.cmp(b),
+            (Self::Review { key: a }, Self::Review { key: b }) => a.total_cmp(b),
+            _ => self.group().cmp(&other.group()),
+        }
+    }
+}
+
+/// The spaced repetition engine.
+///
+/// A scheduler is immutable and holds no per-item state, so one instance can
+/// serve every item and every thread. All timestamps are Unix seconds.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Scheduler<M = Fsrs> {
+    model: M,
+    config: Config,
+}
+
+impl Default for Scheduler<Fsrs> {
+    fn default() -> Self {
+        Self {
+            model: Fsrs::default(),
+            config: Config::default(),
+        }
+    }
+}
+
+impl Scheduler<Fsrs> {
+    /// A scheduler using FSRS-6 with population parameters.
+    pub fn new(config: Config) -> Result<Self, ConfigError> {
+        Self::with_model(Fsrs::default(), config)
+    }
+}
+
+impl<M: MemoryModel> Scheduler<M> {
+    /// A scheduler using a custom or personalised memory model.
+    pub fn with_model(model: M, config: Config) -> Result<Self, ConfigError> {
+        let mut steps = config.learning_steps.iter().chain(&config.relearning_steps);
+        if let Some(&step) = steps.find(|&&s| s <= 0) {
+            return Err(ConfigError::Step(step));
+        }
+        if config.maximum_interval_days == 0 {
+            return Err(ConfigError::MaximumInterval);
+        }
+        Ok(Self { model, config })
+    }
+
+    /// The scheduling policy in use.
+    pub fn config(&self) -> &Config {
+        &self.config
+    }
+
+    /// The memory model in use.
+    pub fn model(&self) -> &M {
+        &self.model
+    }
+
+    /// Predicted probability that the learner can recall the item at `at`,
+    /// or `None` for an item that has never been reviewed.
+    ///
+    /// `at` may be in the future: ask about an exam date to find the items
+    /// that will have slipped by then, and raise their targets.
+    pub fn retrievability(&self, card: &Card, at: i64) -> Option<f64> {
+        let memory = card.memory?;
+        let elapsed = elapsed_days(card.last_review?, at);
+        Some(self.model.retrievability(&memory, elapsed))
+    }
+
+    /// Records a review at `now` and schedules the next one for when recall
+    /// is predicted to decay to the item's retention target, or to the
+    /// configured one if the item has none.
+    ///
+    /// The update uses the time that actually passed, so early and overdue
+    /// reviews are handled correctly. A `now` earlier than the last review
+    /// (clock skew) is treated as no time having passed.
+    pub fn review(&self, card: &Card, rating: Rating, now: i64) -> Reviewed {
+        let elapsed = card.last_review.map(|last| elapsed_days(last, now));
+        let (memory, retrievability) = match (card.memory, elapsed) {
+            (Some(memory), Some(elapsed)) => (
+                self.model.next_state(&memory, elapsed, rating),
+                Some(self.model.retrievability(&memory, elapsed)),
+            ),
+            _ => (self.model.initial_state(rating), None),
+        };
+        let desired_retention = card
+            .desired_retention
+            .unwrap_or(self.config.desired_retention);
+
+        let steps = match card.phase {
+            Phase::New | Phase::Learning => Some((Phase::Learning, &self.config.learning_steps)),
+            Phase::Relearning => Some((Phase::Relearning, &self.config.relearning_steps)),
+            Phase::Review => None,
+        };
+        let in_step = match steps {
+            Some((phase, steps)) => {
+                next_step(steps, card.step, rating).map(|(step, secs)| (phase, step, secs))
+            }
+            // A lapse starts relearning, if there are relearning steps.
+            None if !rating.is_recall() => self
+                .config
+                .relearning_steps
+                .first()
+                .map(|&secs| (Phase::Relearning, 0, secs)),
+            None => None,
+        };
+        let (phase, step, scheduled_secs) = in_step.unwrap_or_else(|| {
+            let days = self
+                .model
+                .interval(&memory, desired_retention.get())
+                .round();
+            // `as` saturates, and NaN becomes 0, which the clamp lifts to 1.
+            let days = (days as i64).clamp(1, i64::from(self.config.maximum_interval_days));
+            (Phase::Review, 0, days * SECS_PER_DAY)
+        });
+
+        let lapsed = card.phase == Phase::Review && !rating.is_recall();
+        Reviewed {
+            card: Card {
+                phase,
+                step,
+                memory: Some(memory),
+                due: now.saturating_add(scheduled_secs),
+                last_review: Some(now),
+                reps: card.reps.saturating_add(1),
+                lapses: card.lapses.saturating_add(u32::from(lapsed)),
+                desired_retention: card.desired_retention,
+            },
+            log: ReviewLog {
+                rating,
+                reviewed_at: now,
+                elapsed_days: elapsed,
+                retrievability,
+                phase: card.phase,
+                scheduled_secs,
+                desired_retention,
+                response: None,
+            },
+        }
+    }
+
+    /// Like [`review`](Self::review), graded from what the learner observably
+    /// did. The response is kept in the log, so correctness, hints and
+    /// response time stay available for analysis and for richer models.
+    pub fn review_response(
+        &self,
+        card: &Card,
+        response: &Response,
+        policy: &GradingPolicy,
+        now: i64,
+    ) -> Reviewed {
+        let mut reviewed = self.review(card, policy.grade(response), now);
+        reviewed.log.response = Some(*response);
+        reviewed
+    }
+
+    /// The outcome of each rating, without committing to any.
+    pub fn preview(&self, card: &Card, now: i64) -> Preview {
+        Preview {
+            again: self.review(card, Rating::Again, now),
+            hard: self.review(card, Rating::Hard, now),
+            good: self.review(card, Rating::Good, now),
+            easy: self.review(card, Rating::Easy, now),
+        }
+    }
+
+    /// Rebuilds an item's state by applying its review history, oldest
+    /// first, to `card` as it was before those reviews (normally a
+    /// [`Card::new`] carrying the item's retention target, if it has one).
+    ///
+    /// Use this after changing model parameters or policy, so existing items
+    /// pick up the new schedule. Only each log's rating and time are used;
+    /// intervals are recomputed under the current policy.
+    pub fn replay<'a>(&self, card: Card, history: impl IntoIterator<Item = &'a ReviewLog>) -> Card {
+        history.into_iter().fold(card, |card, log| {
+            self.review(&card, log.rating, log.reviewed_at).card
+        })
+    }
+
+    /// The due items among `items`, in the order they should be studied.
+    ///
+    /// Items in learning or relearning steps come first, by due time, because
+    /// their short steps are time-sensitive. Long-interval reviews follow in
+    /// the given `order`, then never-reviewed items in their original order.
+    /// Cap new items per session by truncating that tail.
+    pub fn due_queue<'a, T>(
+        &self,
+        items: impl IntoIterator<Item = (T, &'a Card)>,
+        now: i64,
+        order: QueueOrder,
+    ) -> Vec<T> {
+        let mut due: Vec<(QueuePosition, T)> = items
+            .into_iter()
+            .filter(|(_, card)| card.is_due(now))
+            .map(|(item, card)| {
+                let position = match card.phase {
+                    Phase::Learning | Phase::Relearning => QueuePosition::Step { due: card.due },
+                    Phase::Review => QueuePosition::Review {
+                        key: match order {
+                            QueueOrder::LowestRetrievability => {
+                                self.retrievability(card, now).unwrap_or(0.0)
+                            }
+                            QueueOrder::DueTime => card.due as f64,
+                        },
+                    },
+                    Phase::New => QueuePosition::New,
+                };
+                (position, item)
+            })
+            .collect();
+        // Stable, so ties keep the caller's order.
+        due.sort_by(|a, b| a.0.cmp(&b.0));
+        due.into_iter().map(|(_, item)| item).collect()
+    }
+}
+
+fn elapsed_days(last_review: i64, now: i64) -> f64 {
+    now.saturating_sub(last_review).max(0) as f64 / SECS_PER_DAY as f64
+}
+
+/// The next `(step, delay in seconds)` within `steps`, or `None` when the
+/// item graduates to long intervals.
+fn next_step(steps: &[i64], step: u32, rating: Rating) -> Option<(u32, i64)> {
+    let index = step as usize;
+    // `index` can exceed the steps if the item was scheduled under a longer
+    // step list than the current one.
+    if steps.is_empty() || (index >= steps.len() && rating.is_recall()) {
+        return None;
+    }
+    match rating {
+        Rating::Again => Some((0, steps[0])),
+        Rating::Hard => Some((
+            step,
+            match (index, steps) {
+                (0, [only]) => (*only as f64 * 1.5).round() as i64,
+                // Halved before adding, so huge steps cannot overflow.
+                (0, [first, second, ..]) => first / 2 + second / 2 + (first % 2 + second % 2) / 2,
+                _ => steps[index],
+            },
+        )),
+        Rating::Good => steps.get(index + 1).map(|&secs| (step + 1, secs)),
+        Rating::Easy => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const DAY: i64 = SECS_PER_DAY;
+
+    fn graduated(scheduler: &Scheduler) -> Card {
+        let card = scheduler.review(&Card::new(0), Rating::Easy, 0).card;
+        assert_eq!(card.phase, Phase::Review);
+        card
+    }
+
+    fn retention(probability: f64) -> Retention {
+        Retention::new(probability).unwrap()
+    }
+
+    #[test]
+    fn new_item_walks_the_learning_steps() {
+        let s = Scheduler::default();
+        let a = s.review(&Card::new(0), Rating::Good, 0).card;
+        assert_eq!((a.phase, a.step, a.due), (Phase::Learning, 1, 600));
+        let b = s.review(&a, Rating::Good, 600).card;
+        assert_eq!(b.phase, Phase::Review);
+        assert!(b.due - 600 >= DAY && (b.due - 600) % DAY == 0);
+    }
+
+    #[test]
+    fn again_restarts_steps_and_hard_repeats_the_step() {
+        let s = Scheduler::default();
+        let a = s.review(&Card::new(0), Rating::Good, 0).card;
+        let again = s.review(&a, Rating::Again, 600);
+        assert_eq!((again.card.step, again.log.scheduled_secs), (0, 60));
+        let hard_first = s.review(&Card::new(0), Rating::Hard, 0);
+        assert_eq!(
+            (hard_first.card.step, hard_first.log.scheduled_secs),
+            (0, 330)
+        );
+        let hard_last = s.review(&a, Rating::Hard, 600);
+        assert_eq!(
+            (hard_last.card.step, hard_last.log.scheduled_secs),
+            (1, 600)
+        );
+    }
+
+    #[test]
+    fn single_step_hard_waits_one_and_a_half_steps() {
+        let s = Scheduler::new(Config {
+            learning_steps: vec![100],
+            ..Config::default()
+        })
+        .unwrap();
+        assert_eq!(
+            s.review(&Card::new(0), Rating::Hard, 0).log.scheduled_secs,
+            150
+        );
+    }
+
+    #[test]
+    fn hard_on_the_first_step_averages_without_overflow() {
+        let hard = |steps: Vec<i64>| {
+            let s = Scheduler::new(Config {
+                learning_steps: steps,
+                ..Config::default()
+            })
+            .unwrap();
+            s.review(&Card::new(0), Rating::Hard, 0)
+        };
+        assert_eq!(hard(vec![3, 5]).log.scheduled_secs, 4);
+        assert_eq!(hard(vec![3, 4]).log.scheduled_secs, 3);
+        assert_eq!(hard(vec![61, 601]).log.scheduled_secs, 331);
+        let huge = hard(vec![i64::MAX, i64::MAX]);
+        assert_eq!(
+            (huge.log.scheduled_secs, huge.card.due),
+            (i64::MAX, i64::MAX)
+        );
+    }
+
+    #[test]
+    fn no_steps_goes_straight_to_long_intervals_even_on_failure() {
+        let config = Config {
+            learning_steps: vec![],
+            relearning_steps: vec![],
+            ..Config::default()
+        };
+        let s = Scheduler::new(config).unwrap();
+        for rating in Rating::ALL {
+            let first = s.review(&Card::new(0), rating, 0).card;
+            assert_eq!(first.phase, Phase::Review);
+            let lapse = s.review(&first, Rating::Again, first.due).card;
+            assert_eq!((lapse.phase, lapse.lapses), (Phase::Review, 1));
+        }
+    }
+
+    #[test]
+    fn a_lapse_enters_relearning_and_is_counted_once() {
+        let s = Scheduler::default();
+        let card = graduated(&s);
+        let lapse = s.review(&card, Rating::Again, card.due).card;
+        assert_eq!(
+            (lapse.phase, lapse.lapses, lapse.due - card.due),
+            (Phase::Relearning, 1, 600)
+        );
+        let again = s.review(&lapse, Rating::Again, lapse.due).card;
+        assert_eq!(again.lapses, 1);
+        let back = s.review(&again, Rating::Good, again.due).card;
+        assert_eq!(back.phase, Phase::Review);
+        assert!(back.memory.unwrap().stability < card.memory.unwrap().stability);
+    }
+
+    #[test]
+    fn an_item_with_its_own_target_is_scheduled_for_it() {
+        let s = Scheduler::default();
+        let card = graduated(&s);
+        let secs = |target| {
+            let reviewed = s.review(
+                &card.with_retention(retention(target)),
+                Rating::Good,
+                card.due,
+            );
+            assert_eq!(reviewed.log.desired_retention, retention(target));
+            assert_eq!(reviewed.card.desired_retention, Some(retention(target)));
+            reviewed.log.scheduled_secs
+        };
+        let default = s.review(&card, Rating::Good, card.due).log;
+        assert_eq!(default.desired_retention, Retention::DEFAULT);
+        assert!(secs(0.97) < default.scheduled_secs && default.scheduled_secs < secs(0.8));
+    }
+
+    #[test]
+    fn preview_and_replay_honour_an_items_own_target() {
+        let s = Scheduler::default();
+        let new = Card::new(0).with_retention(retention(0.97));
+        let mut card = new;
+        let mut logs = Vec::new();
+        for (rating, days) in [(Rating::Easy, 0), (Rating::Good, 3), (Rating::Hard, 9)] {
+            let now = days * DAY;
+            let preview = s.preview(&card, now);
+            let reviewed = s.review(&card, rating, now);
+            assert_eq!(*preview.get(rating), reviewed);
+            card = reviewed.card;
+            logs.push(reviewed.log);
+        }
+        assert_eq!(s.replay(new, &logs), card);
+        assert_ne!(s.replay(Card::new(0), &logs).due, card.due);
+    }
+
+    #[test]
+    fn rejects_targets_outside_zero_to_one() {
+        for bad in [0.0, 1.0, -0.5, 1.5, f64::NAN, f64::INFINITY] {
+            assert!(Retention::new(bad).is_err(), "{bad}");
+        }
+        assert_eq!(Retention::new(0.85).unwrap().get(), 0.85);
+    }
+
+    #[test]
+    fn overdue_success_earns_a_longer_interval_than_on_time() {
+        let s = Scheduler::default();
+        let card = graduated(&s);
+        let on_time = s.review(&card, Rating::Good, card.due).log.scheduled_secs;
+        let late = s
+            .review(&card, Rating::Good, card.due + 60 * DAY)
+            .log
+            .scheduled_secs;
+        assert!(late > on_time);
+    }
+
+    #[test]
+    fn retrievability_decays_and_hits_the_target_at_the_due_time() {
+        let s = Scheduler::default();
+        assert_eq!(s.retrievability(&Card::new(0), 10), None);
+        let card = graduated(&s);
+        let at_due = s.retrievability(&card, card.due).unwrap();
+        // Intervals are whole days, so the target is met to within rounding.
+        assert!((at_due - 0.9).abs() < 0.01, "{at_due}");
+        assert!(s.retrievability(&card, card.due + 30 * DAY).unwrap() < at_due);
+    }
+
+    #[test]
+    fn interval_is_capped_and_clock_skew_is_tolerated() {
+        let s = Scheduler::new(Config {
+            maximum_interval_days: 5,
+            ..Config::default()
+        })
+        .unwrap();
+        let card = s.review(&Card::new(0), Rating::Easy, 0).card;
+        assert_eq!(card.due, 5 * DAY);
+        let skewed = s.review(&card, Rating::Good, -1_000);
+        assert_eq!(skewed.log.elapsed_days, Some(0.0));
+        assert_eq!(s.review(&card, Rating::Good, i64::MAX).card.due, i64::MAX);
+    }
+
+    #[test]
+    fn review_response_grades_and_keeps_the_response() {
+        let s = Scheduler::default();
+        let policy = GradingPolicy {
+            fast_secs: Some(2.0),
+            slow_secs: None,
+        };
+        let response = Response {
+            correct: true,
+            hints_used: 1,
+            response_secs: Some(1.0),
+        };
+        let reviewed = s.review_response(&Card::new(0), &response, &policy, 0);
+        assert_eq!(
+            (reviewed.log.rating, reviewed.log.response),
+            (Rating::Hard, Some(response))
+        );
+        assert_eq!(reviewed.card, s.review(&Card::new(0), Rating::Hard, 0).card);
+        assert_eq!(s.review(&Card::new(0), Rating::Hard, 0).log.response, None);
+    }
+
+    #[test]
+    fn only_reviews_a_day_or_more_apart_count_towards_calibration() {
+        let s = Scheduler::default();
+        let first = s.review(&Card::new(0), Rating::Good, 0);
+        assert_eq!(first.log.prediction(), None);
+        let same_session = s.review(&first.card, Rating::Again, 600);
+        assert_eq!(same_session.log.prediction(), None);
+        let later = s.review(&first.card, Rating::Again, 3 * DAY).log;
+        assert_eq!(
+            later.prediction(),
+            Some((later.retrievability.unwrap(), false))
+        );
+    }
+
+    #[test]
+    fn queue_puts_steps_first_then_reviews_then_new() {
+        let s = Scheduler::default();
+        // Due longest ago, but strong enough to still be likely recalled.
+        let first = s.review(&Card::new(0), Rating::Easy, 0).card;
+        let strong = s.review(&first, Rating::Easy, first.due).card;
+        let now = strong.due + 30 * DAY;
+        // Due more recently, but weak and now far overdue for its strength.
+        let weak = s.review(&Card::new(0), Rating::Easy, now - 28 * DAY).card;
+        assert!(strong.due < weak.due);
+        assert!(s.retrievability(&strong, now) > s.retrievability(&weak, now));
+
+        let fresh = Card::new(0);
+        let learning = s.review(&Card::new(0), Rating::Good, now - 700).card;
+        let not_due = s.review(&Card::new(0), Rating::Easy, now - DAY).card;
+        let items = [
+            ("new", &fresh),
+            ("strong", &strong),
+            ("not due", &not_due),
+            ("weak", &weak),
+            ("learning", &learning),
+        ];
+        assert_eq!(
+            s.due_queue(items, now, QueueOrder::LowestRetrievability),
+            ["learning", "weak", "strong", "new"]
+        );
+        assert_eq!(
+            s.due_queue(items, now, QueueOrder::DueTime),
+            ["learning", "strong", "weak", "new"]
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_config() {
+        let bad = |c: Config| Scheduler::new(c).unwrap_err();
+        assert_eq!(
+            bad(Config {
+                relearning_steps: vec![0],
+                ..Config::default()
+            }),
+            ConfigError::Step(0)
+        );
+        assert_eq!(
+            bad(Config {
+                maximum_interval_days: 0,
+                ..Config::default()
+            }),
+            ConfigError::MaximumInterval
+        );
+    }
+}

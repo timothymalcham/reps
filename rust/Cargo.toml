@@ -1,0 +1,25 @@
+[package]
+name = "reps"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.74"
+description = "A drop-in spaced repetition engine: FSRS-6 memory model, target-retention scheduling, replaceable model interface."
+license = "MIT OR Apache-2.0"
+keywords = ["spaced-repetition", "fsrs", "flashcards", "srs", "learning"]
+categories = ["algorithms", "science"]
+
+[features]
+default = []
+# Derives `Serialize`/`Deserialize` on every persisted type.
+serde = ["dep:serde"]
+# Fits FSRS-6 parameters to a learner's review history. Adds no dependencies.
+fit = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+
+[package.metadata.docs.rs]
+all-features = true

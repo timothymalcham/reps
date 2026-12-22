@@ -1,0 +1,140 @@
+# reps (Rust)
+
+A drop-in spaced repetition engine. It decides when something should next be
+practised; it stores no content and does no I/O, so it fits behind a flashcard
+app, a course, a quiz feature or a habit tracker.
+
+- **Model:** FSRS-6. Each item has a difficulty and a stability; the engine
+  predicts the probability of recall at any moment.
+- **Policy:** the next review falls due when predicted recall decays to a
+  target you choose (default 90%), globally or per item.
+- **Replaceable:** the model sits behind the `MemoryModel` trait, separate
+  from scheduling policy.
+- **Personalised:** the `fit` feature fits the model's parameters to a
+  learner's own review history.
+- **No dependencies** by default. The `serde` feature derives
+  `Serialize`/`Deserialize` on every persisted type; `fit` adds none.
+
+## Use
+
+```rust
+use reps::{Card, Rating, Scheduler};
+
+let scheduler = Scheduler::default();
+let now = 1_700_000_000; // Unix seconds
+
+let card = Card::new(now);                       // keep one per item, per learner
+let reviewed = scheduler.review(&card, Rating::Good, now);
+
+save(reviewed.card);                             // replaces the old card
+append(reviewed.log);                            // history, for fitting and replay
+```
+
+| Need | API |
+| --- | --- |
+| Record a review | `Scheduler::review` |
+| Grade from correctness, hints and response time, and keep them in the log | `Scheduler::review_response` |
+| A stricter or looser target for one item | `Card::with_retention` |
+| Show next intervals on answer buttons | `Scheduler::preview` |
+| Probability of recall now, or at a future date such as an exam | `Scheduler::retrievability` |
+| What to study, in order, including after a long absence | `Scheduler::due_queue` |
+| Rebuild cards after changing parameters or policy | `Scheduler::replay` |
+| Fit the model to a learner's history (`fit` feature) | `fit::fit` |
+| Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
+| Pass/fail items such as habits | `Rating::from_recall` |
+
+`cargo run --example flashcards` shows these together.
+
+## Behaviour worth knowing
+
+- Timestamps are Unix seconds. Reviews use the time that actually passed, so
+  early and overdue reviews update memory correctly.
+- New and forgotten items go through short same-session steps (1 and 10
+  minutes by default, configurable or removable) before long intervals.
+- Long intervals are whole days, at least one, capped by
+  `maximum_interval_days`. For a very weak memory or a very high target, the
+  one-day floor means predicted recall at the due time can be below the
+  target; the same-session steps are there to strengthen such items first.
+- A card's own retention target, if set, is stored on the card, so previews
+  and replays use it too. Every log records the target it was scheduled for.
+- Calibration counts only reviews a day or more after the previous one.
+- `Fsrs::default()` uses population parameters. Personalise with the `fit`
+  feature, below, or pass parameters from any FSRS-6 optimizer to
+  `Fsrs::new`.
+
+## Fitting parameters to a learner
+
+Enable the `fit` feature (`reps = { version = "0.1", features = ["fit"] }`).
+It adds no dependencies.
+
+```rust
+use reps::fit::{fit, Options, Outcome};
+use reps::{Card, Config, Scheduler};
+
+// One learner's reviews, grouped by item: `ReviewLog`s as recorded, or
+// `(Rating, reviewed_at)` pairs. Order within an item does not matter.
+let histories: Vec<Vec<reps::ReviewLog>> = load_histories(learner);
+
+let fitted = fit(&histories, &Options::default());
+if fitted.outcome == Outcome::Fitted {
+    let scheduler = Scheduler::with_model(fitted.model, Config::default())?;
+    // Rebuild each item so it picks up the new schedule.
+    let card = scheduler.replay(Card::new(first_seen), &histories[0]);
+}
+```
+
+- **What is minimised:** the log loss of predicted recall on every review
+  that came a day or more after the item's previous review, the same reviews
+  `calibration::log_loss` scores. First reviews and same-day reviews are not
+  scored but still shape the memory state, so their parameters are fitted
+  through later reviews.
+- **Shrinkage:** each parameter is pulled towards its population default by
+  a normal prior whose strength does not grow with the data. A learner with
+  little data stays close to the defaults; one with thousands of reviews is
+  fitted almost freely. `Options::prior_weight` scales the pull.
+- **Too little data:** below `Options::min_reviews` scored reviews (default
+  100) nothing is fitted. `fit` returns `Fsrs::default()` and
+  `Outcome::TooFewReviews`; it never fails.
+- **Guarantees:** fitted parameters are always within the bounds `Fsrs::new`
+  checks, and never score worse than the defaults on the fitted objective.
+  Fitting is deterministic and takes milliseconds per thousand reviews in a
+  release build.
+- `Fit::loss` is measured on the fitted reviews. To judge a fit honestly,
+  hold some items out and compare `calibration::log_loss` under the fitted
+  and default models.
+
+Refit as history grows; a learner's parameters drift slowly, so on the order
+of every few hundred new reviews is plenty. The method follows the optimizer
+in the Python `fsrs` package, with a prior added (the reference has none and
+needs 512 reviews); the `reps::fit` module documentation lists every
+difference.
+
+## Running experiments
+
+Prediction accuracy is not proof of better learning. To compare policies on
+your own learners, assign retention targets at random per item or per learner
+with `Card::with_retention`, then compare outcomes by the target recorded in
+each `ReviewLog`.
+
+## Correctness
+
+`tests/fit.rs` simulates learners whose memory follows known non-default
+parameters and checks that fitting lowers log loss on held-out items, that
+small histories stay near the defaults, and that results are always valid
+parameters. The fitting gradients are checked against finite differences.
+
+`tests/reference.rs` replays four review histories and compares stability,
+difficulty, due time and phase after every review with the Python reference
+implementation (`fsrs` 6.3.4). One deliberate difference: the reference
+truncates elapsed time to whole days, and this crate uses the exact elapsed
+time.
+
+## Not included
+
+- An uncertainty estimate on the memory state; FSRS does not produce one.
+- A deadline-aware policy. Apps can raise an item's target before a deadline
+  using `Scheduler::retrievability` at the deadline date.
+- Interval fuzz, to spread items that would otherwise fall due together.
+- Learner confidence ratings; store them next to the log if you collect them.
+- Interleaving and prerequisite ordering, which belong to the app's
+  sequencing layer.
