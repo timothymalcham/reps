@@ -15,7 +15,7 @@
 
 use std::path::PathBuf;
 
-use reps::{Card, Config, Fsrs, Phase, Rating, Retention, Reviewed, Scheduler};
+use reps::{Card, Config, DayBoundary, Fsrs, Phase, Rating, Retention, Reviewed, Scheduler};
 use serde_json::{json, Map, Value};
 
 /// Relative tolerance for stability, difficulty, elapsed days and
@@ -51,6 +51,14 @@ fn scheduler(scenario: &Value) -> Scheduler {
         learning_steps: integers(&config["learning_steps"]),
         relearning_steps: integers(&config["relearning_steps"]),
         maximum_interval_days: config["maximum_interval_days"].as_u64().unwrap() as u32,
+        // Absent or null means no day boundary.
+        day_boundary: config
+            .get("day_boundary")
+            .and_then(Value::as_object)
+            .map(|boundary| DayBoundary {
+                utc_offset_secs: boundary["utc_offset_secs"].as_i64().unwrap() as i32,
+                rollover_hour: boundary["rollover_hour"].as_u64().unwrap() as u8,
+            }),
     };
     let model = match scenario["parameters"].as_array() {
         Some(parameters) => {

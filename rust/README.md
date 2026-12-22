@@ -36,6 +36,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Record a review | `Scheduler::review` |
 | Grade from correctness, hints and response time, and keep them in the log | `Scheduler::review_response` |
 | A stricter or looser target for one item | `Card::with_retention` |
+| Make items fall due at the start of the learner's day | `Config::day_boundary` |
 | Show next intervals on answer buttons | `Scheduler::preview` |
 | Probability of recall now, or at a future date such as an exam | `Scheduler::retrievability` |
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
@@ -57,12 +58,49 @@ append(reviewed.log);                            // history, for fitting and rep
   `maximum_interval_days`. For a very weak memory or a very high target, the
   one-day floor means predicted recall at the due time can be below the
   target; the same-session steps are there to strengthen such items first.
+- Without a day boundary, a long interval runs from the moment of the
+  review, so an item reviewed at 9pm falls due at 9pm. See "The learner's
+  day" below.
 - A card's own retention target, if set, is stored on the card, so previews
   and replays use it too. Every log records the target it was scheduled for.
 - Calibration counts only reviews a day or more after the previous one.
 - `Fsrs::default()` uses population parameters. Personalise with the `fit`
   feature, below, or pass parameters from any FSRS-6 optimizer to
   `Fsrs::new`.
+
+## The learner's day
+
+Most apps want an item to be due "on Thursday", not at the time of day it
+was last reviewed. Set a day boundary and long intervals fall due at the
+start of the learner's day:
+
+```rust
+use reps::{Config, DayBoundary, Scheduler};
+
+let config = Config {
+    day_boundary: Some(DayBoundary {
+        utc_offset_secs: -5 * 3600, // the learner's local time minus UTC
+        rollover_hour: 4,           // their day starts at 4am
+    }),
+    ..Config::default()
+};
+let scheduler = Scheduler::new(config)?;
+
+// Everything due before the learner's day ends:
+let end_of_today = scheduler.config().day_boundary.unwrap().end_of_day(now);
+let due_today = cards.iter().filter(|card| card.due < end_of_today);
+```
+
+- An interval of `n` days falls due at the start of the day `n` days after
+  the day of the review, which is never later than `n × 24` hours.
+- Reviews after midnight but before the rollover hour belong to the previous
+  day. Pick an hour when the learner is asleep: a one-day interval set at
+  3:30am with a 4am rollover is due 30 minutes later.
+- Learning and relearning steps stay exact, and memory is still updated from
+  the time that actually passed.
+- There is no time-zone database. Pass the learner's current UTC offset and
+  rebuild the scheduler when it changes; across a daylight-saving change,
+  due times already stored sit an hour off the new boundary.
 
 ## Fitting parameters to a learner
 

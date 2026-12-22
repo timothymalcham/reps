@@ -984,6 +984,316 @@
           }
         }
       ]
+    },
+    {
+      "name": "day-boundary-evening-reviews",
+      "description": "UTC-5 with days starting at 4am local (09:00 UTC). Long intervals fall due at the start of a learner's day; learning and relearning steps stay exact.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        }
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 939600,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 940200,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 940200,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 1069200,
+            "scheduled_secs": 129000,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1094400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 10.264455876587085,
+            "difficulty": 2.1043313908464474,
+            "due": 1933200,
+            "scheduled_secs": 838800,
+            "lapses": 0,
+            "elapsed_days": 1.7847222222222223,
+            "retrievability": 0.9166347270385246
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 2067634,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 31.699655640752827,
+            "difficulty": 4.743715608383524,
+            "due": 4784400,
+            "scheduled_secs": 2716766,
+            "lapses": 0,
+            "elapsed_days": 11.264282407407407,
+            "retrievability": 0.8934880396997391
+          }
+        },
+        {
+          "rating": "again",
+          "at": 6082200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 2.501067270560779,
+            "difficulty": 8.257523432506366,
+            "due": 6082800,
+            "scheduled_secs": 600,
+            "lapses": 1,
+            "elapsed_days": 46.46488425925926,
+            "retrievability": 0.8716607698582172
+          }
+        },
+        {
+          "rating": "good",
+          "at": 6082800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.501067270560779,
+            "difficulty": 8.244494278370697,
+            "due": 6339600,
+            "scheduled_secs": 256800,
+            "lapses": 1,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995809221753356
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 6425999,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 10.659983732621917,
+            "difficulty": 7.64311444206565,
+            "due": 7290000,
+            "scheduled_secs": 864001,
+            "lapses": 1,
+            "elapsed_days": 3.972210648148148,
+            "retrievability": 0.8652231286639103
+          }
+        }
+      ]
+    },
+    {
+      "name": "day-boundary-before-rollover",
+      "description": "Same boundary, no steps. A review at 3:30am local belongs to the previous day, so a one-day interval falls due 30 minutes later; one at exactly 4am lasts the whole day.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [],
+        "relearning_steps": [],
+        "maximum_interval_days": 36500,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        }
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "again",
+          "at": 894600,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.212,
+            "difficulty": 6.4133,
+            "due": 896400,
+            "scheduled_secs": 1800,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "again",
+          "at": 896400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.08335671711031603,
+            "difficulty": 8.806304468856837,
+            "due": 982800,
+            "scheduled_secs": 86400,
+            "lapses": 1,
+            "elapsed_days": 0.020833333333333332,
+            "retrievability": 0.9859173221730309
+          }
+        },
+        {
+          "rating": "good",
+          "at": 982800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.6139445736022262,
+            "difficulty": 8.792726533684817,
+            "due": 1069200,
+            "scheduled_secs": 86400,
+            "lapses": 1,
+            "elapsed_days": 1.0,
+            "retrievability": 0.6752635759821058
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1155599,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.2484825109514386,
+            "difficulty": 8.77916217644797,
+            "due": 1242000,
+            "scheduled_secs": 86401,
+            "lapses": 1,
+            "elapsed_days": 1.999988425925926,
+            "retrievability": 0.8016732448184066
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 1674000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 10.424266964237278,
+            "difficulty": 8.356443436156297,
+            "due": 2538000,
+            "scheduled_secs": 864000,
+            "lapses": 1,
+            "elapsed_days": 6.000011574074074,
+            "retrievability": 0.8202017331111818
+          }
+        }
+      ]
+    },
+    {
+      "name": "day-boundary-east-of-utc-at-midnight",
+      "description": "UTC+9 with days starting at local midnight (15:00 UTC the day before).",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "day_boundary": {
+          "utc_offset_secs": 32400,
+          "rollover_hour": 0
+        }
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 1728000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 2386800,
+            "scheduled_secs": 658800,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 2473140,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 40.59347871926424,
+            "difficulty": 1.0,
+            "due": 5929200,
+            "scheduled_secs": 3456060,
+            "lapses": 0,
+            "elapsed_days": 8.624305555555555,
+            "retrievability": 0.8973081600713931
+          }
+        },
+        {
+          "rating": "good",
+          "at": 2473200,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 40.59347871926424,
+            "difficulty": 1.0,
+            "due": 6015600,
+            "scheduled_secs": 3542400,
+            "lapses": 0,
+            "elapsed_days": 0.0006944444444444445,
+            "retrievability": 0.9999974139256422
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 5184000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 99.30919230158032,
+            "difficulty": 4.010608969296839,
+            "due": 13705200,
+            "scheduled_secs": 8521200,
+            "lapses": 0,
+            "elapsed_days": 31.375,
+            "retrievability": 0.9167034572121465
+          }
+        }
+      ]
     }
   ]
 }

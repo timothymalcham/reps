@@ -6,7 +6,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | File | Source | Covers |
 | --- | --- | --- |
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
-| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, clock skew, non-default parameters |
+| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, clock skew, non-default parameters |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
@@ -46,6 +46,11 @@ fitting.
 - `parameters` is the 21 FSRS-6 parameters, or `null` for the defaults.
 - `card.desired_retention` is the item's own target, or `null` to use the
   configured one.
+- `config.day_boundary` is absent or `null` for none, or
+  `{ "utc_offset_secs": -18000, "rollover_hour": 4 }`: the learner's local
+  time minus UTC, and the local hour at which their day starts. With one
+  set, a long interval of `n` days falls due at the start of the learner's
+  day `n` days after the day of the review.
 - `rating` is `again`, `hard`, `good` or `easy`.
 
 ## Running a scenario

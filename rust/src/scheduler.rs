@@ -4,6 +4,7 @@ use std::cmp::Ordering;
 use std::fmt;
 
 use crate::card::{Card, Phase, Rating, Retention, ReviewLog, SECS_PER_DAY};
+use crate::day::DayBoundary;
 use crate::fsrs::Fsrs;
 use crate::grading::{GradingPolicy, Response};
 use crate::history::{elapsed_days, Observation, Timeline};
@@ -12,8 +13,10 @@ use crate::model::MemoryModel;
 /// Scheduling policy settings.
 ///
 /// Long intervals are whole days and never shorter than one, the granularity
-/// the model is fit to. For a very weak memory or a very high target this
-/// means predicted recall at the due time can fall below the target: with no
+/// the model is fit to. They run from the moment of the review, or from the
+/// start of the learner's day if [`day_boundary`](Self::day_boundary) is set.
+/// For a very weak memory or a very high target this means predicted recall
+/// at the due time can fall below the target: with no
 /// learning steps, a new item rated `Again` is due a day later at about 77%
 /// against a 90% target. Learning and relearning steps exist to strengthen
 /// such items within the session first.
@@ -30,6 +33,10 @@ pub struct Config {
     pub relearning_steps: Vec<i64>,
     /// Longest interval the scheduler will set, in days.
     pub maximum_interval_days: u32,
+    /// When the learner's day starts. With one set, long intervals fall due
+    /// at the start of a day instead of at the time of day of the review.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pub day_boundary: Option<DayBoundary>,
 }
 
 impl Default for Config {
@@ -39,6 +46,7 @@ impl Default for Config {
             learning_steps: vec![60, 600],
             relearning_steps: vec![600],
             maximum_interval_days: 36_500,
+            day_boundary: None,
         }
     }
 }
@@ -50,6 +58,8 @@ pub enum ConfigError {
     Step(i64),
     /// `maximum_interval_days` is zero.
     MaximumInterval,
+    /// The rollover hour is not 0 to 23, or the UTC offset is a day or more.
+    DayBoundary(DayBoundary),
 }
 
 impl fmt::Display for ConfigError {
@@ -57,6 +67,12 @@ impl fmt::Display for ConfigError {
         match self {
             Self::Step(v) => write!(f, "step is {v} seconds, expected a positive duration"),
             Self::MaximumInterval => f.write_str("maximum interval must be at least 1 day"),
+            Self::DayBoundary(boundary) => write!(
+                f,
+                "day boundary has rollover hour {} and UTC offset {} seconds, expected an hour \
+                 from 0 to 23 and an offset of less than a day",
+                boundary.rollover_hour, boundary.utc_offset_secs
+            ),
         }
     }
 }
@@ -173,6 +189,9 @@ impl<M: MemoryModel> Scheduler<M> {
         if config.maximum_interval_days == 0 {
             return Err(ConfigError::MaximumInterval);
         }
+        if let Some(boundary) = config.day_boundary.filter(|boundary| !boundary.is_valid()) {
+            return Err(ConfigError::DayBoundary(boundary));
+        }
         Ok(Self { model, config })
     }
 
@@ -241,7 +260,16 @@ impl<M: MemoryModel> Scheduler<M> {
                 .round();
             // `as` saturates, and NaN becomes 0, which the clamp lifts to 1.
             let days = (days as i64).clamp(1, i64::from(self.config.maximum_interval_days));
-            (Phase::Review, 0, days * SECS_PER_DAY)
+            let secs = days * SECS_PER_DAY;
+            let secs = match self.config.day_boundary {
+                // Count the days from the start of the learner's day.
+                Some(boundary) => boundary
+                    .start_of_day(now)
+                    .saturating_add(secs)
+                    .saturating_sub(now),
+                None => secs,
+            };
+            (Phase::Review, 0, secs)
         });
 
         let lapsed = card.phase == Phase::Review && !rating.is_recall();
@@ -756,6 +784,83 @@ mod tests {
         assert_eq!(scheduled_days(41.6), 42);
     }
 
+    /// UTC-5 with days starting at 4am local, which is 9am UTC.
+    const NEW_YORK_4AM: DayBoundary = DayBoundary {
+        utc_offset_secs: -18_000,
+        rollover_hour: 4,
+    };
+    const HOUR: i64 = 3_600;
+
+    fn with_boundary() -> Scheduler {
+        let config = Config {
+            day_boundary: Some(NEW_YORK_4AM),
+            ..Config::default()
+        };
+        Scheduler::new(config).unwrap()
+    }
+
+    #[test]
+    fn with_a_day_boundary_long_intervals_fall_due_at_the_start_of_a_day() {
+        let (plain, aligned) = (Scheduler::default(), with_boundary());
+        let day_start = 20 * DAY + 9 * HOUR;
+        // Reviewed at 9pm local, 17 hours into the learner's day.
+        let now = day_start + 17 * HOUR;
+        for rating in [Rating::Hard, Rating::Good, Rating::Easy] {
+            let card = graduated(&plain);
+            let exact = plain.review(&card, rating, now);
+            let reviewed = aligned.review(&card, rating, now);
+            let days = exact.log.scheduled_secs / DAY;
+            assert_eq!(reviewed.card.due, day_start + days * DAY);
+            assert_eq!(reviewed.log.scheduled_secs, days * DAY - 17 * HOUR);
+            assert_eq!(reviewed.card.memory, exact.card.memory);
+        }
+    }
+
+    #[test]
+    fn a_review_before_the_rollover_belongs_to_the_previous_day() {
+        let aligned = with_boundary();
+        let day_start = 20 * DAY + 9 * HOUR;
+        let config = Config {
+            learning_steps: vec![],
+            day_boundary: Some(NEW_YORK_4AM),
+            ..Config::default()
+        };
+        let no_steps = Scheduler::new(config).unwrap();
+        // 3:30am local with a one-day interval: due at 4am, 30 minutes later.
+        let late_night = no_steps.review(&Card::new(0), Rating::Again, day_start - 1_800);
+        assert_eq!(
+            (late_night.card.phase, late_night.card.due),
+            (Phase::Review, day_start)
+        );
+        // Exactly at the rollover, the same interval lasts the whole day.
+        let at_rollover = no_steps.review(&Card::new(0), Rating::Again, day_start);
+        assert_eq!(at_rollover.card.due, day_start + DAY);
+        // Learning steps are short and stay exact.
+        let step = aligned.review(&Card::new(0), Rating::Good, day_start - 60);
+        assert_eq!(
+            (step.card.phase, step.log.scheduled_secs),
+            (Phase::Learning, 600)
+        );
+    }
+
+    #[test]
+    fn a_day_boundary_never_schedules_in_the_past_or_later_than_the_exact_interval() {
+        let (plain, aligned) = (Scheduler::default(), with_boundary());
+        let card = graduated(&plain);
+        for seconds_into_week in (0..7 * DAY).step_by(1_237) {
+            let now = card.due + seconds_into_week;
+            let exact = plain.review(&card, Rating::Good, now).log.scheduled_secs;
+            let secs = aligned.review(&card, Rating::Good, now).log.scheduled_secs;
+            assert!(
+                secs > exact - DAY && secs <= exact,
+                "{now}: {secs} vs {exact}"
+            );
+            assert!(secs > 0);
+        }
+        let end_of_time = aligned.review(&card, Rating::Good, i64::MAX);
+        assert_eq!(end_of_time.card.due, i64::MAX);
+    }
+
     #[test]
     fn rejects_invalid_config() {
         let bad = |c: Config| Scheduler::new(c).unwrap_err();
@@ -772,6 +877,17 @@ mod tests {
                 ..Config::default()
             }),
             ConfigError::MaximumInterval
+        );
+        let midnight_at_25 = DayBoundary {
+            utc_offset_secs: 0,
+            rollover_hour: 25,
+        };
+        assert_eq!(
+            bad(Config {
+                day_boundary: Some(midnight_at_25),
+                ..Config::default()
+            }),
+            ConfigError::DayBoundary(midnight_at_25)
         );
     }
 }
