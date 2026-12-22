@@ -1,0 +1,25 @@
+AGENTS.md
+  s_7143edd23c5f0b::t_b3ca224c287d33 1-13
+docs/agents/triage-labels.md
+  s_7143edd23c5f0b::t_b3ca224c287d33 1-15
+docs/agents/domain.md
+  s_7143edd23c5f0b::t_b3ca224c287d33 1-51
+docs/agents/issue-tracker.md
+  s_7143edd23c5f0b::t_b3ca224c287d33 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "62a0b92f2eab6022e57e8c712e1956db2f97e0b8",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
