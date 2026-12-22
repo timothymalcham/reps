@@ -1,0 +1,33 @@
+vectors/scheduler-canonical.json
+  s_7143edd23c5f0b::t_20bd58259cdc06 987-1296
+vectors/README.md
+  s_7143edd23c5f0b::t_fa612e500edbe0 9,49-53
+rust/src/lib.rs
+  s_7143edd23c5f0b::t_0415fc1d634d98 37,47
+rust/src/day.rs
+  s_7143edd23c5f0b::t_0415fc1d634d98 1-118
+rust/tests/conformance.rs
+  s_7143edd23c5f0b::t_0415fc1d634d98 18,54-61
+rust/README.md
+  s_7143edd23c5f0b::t_fa612e500edbe0 39,61-63,71-103
+  s_7143edd23c5f0b::t_9b455ddc4ac0d0 104
+rust/src/scheduler.rs
+  s_7143edd23c5f0b::t_6b5bc746e29707 17-19
+  s_7143edd23c5f0b::t_0415fc1d634d98 7,16,36-39,49,61-62,70-75,192-194,263-272,787-863,881-891
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9cadc1843b2c4c46e81e1757c6d9578fef7ab381",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
