@@ -1,0 +1,25 @@
+rust/src/card.rs
+  s_7143edd23c5f0b::t_762a37717989dd 40,145
+rust/src/lib.rs
+  s_7143edd23c5f0b::t_762a37717989dd 5
+README.md
+  s_7143edd23c5f0b::t_762a37717989dd 3-5
+rust/README.md
+  s_7143edd23c5f0b::t_762a37717989dd 5,54,396-397
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d5f533c4947de7e657b5cc9a790fa5632d6f3ae7",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
