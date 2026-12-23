@@ -274,6 +274,58 @@ fn run_sessions(file: &str, bless: bool) {
     }
 }
 
+/// Runs the forecast vectors: one deck, many horizons and policies.
+fn run_forecasts(file: &str, bless: bool) {
+    let mut document = load(file);
+    let now = document["now"].as_i64().unwrap();
+    let cards: Vec<Card> = document["cards"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(session_card)
+        .collect();
+
+    for scenario in document["scenarios"].as_array_mut().unwrap() {
+        let name = scenario["name"].as_str().unwrap().to_owned();
+        let (days, new_items) = (
+            count(&scenario["days"]),
+            count(&scenario["new_items_per_day"]),
+        );
+        let forecast = scheduler(scenario).forecast(&cards, now, days, new_items);
+        let actual: Vec<Value> = forecast
+            .iter()
+            .map(|day| {
+                json!({
+                    "start": day.start,
+                    "new_items": day.new_items,
+                    "steps": day.steps,
+                    "reviews": day.reviews,
+                    "expected_forgotten": day.expected_forgotten,
+                })
+            })
+            .collect();
+        if bless {
+            scenario["expect"] = Value::Array(actual);
+            continue;
+        }
+        let expect = scenario["expect"].as_array().expect("expectations");
+        assert_eq!(expect.len(), actual.len(), "{name}: number of days");
+        for (day, (expected, actual)) in expect.iter().zip(&actual).enumerate() {
+            for (field, expected) in expected.as_object().unwrap() {
+                assert!(
+                    matches(expected, &actual[field]),
+                    "{name}, day {day}, {field}: expected {expected}, got {}",
+                    actual[field]
+                );
+            }
+        }
+    }
+    if bless {
+        let text = serde_json::to_string_pretty(&document).unwrap() + "\n";
+        std::fs::write(path(file), text).unwrap();
+    }
+}
+
 fn bless() -> bool {
     std::env::var_os("REPS_BLESS_VECTORS").is_some()
 }
@@ -291,4 +343,9 @@ fn canonical_vectors() {
 #[test]
 fn session_vectors() {
     run_sessions("session-canonical.json", bless());
+}
+
+#[test]
+fn forecast_vectors() {
+    run_forecasts("forecast-canonical.json", bless());
 }

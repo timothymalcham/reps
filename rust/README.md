@@ -42,6 +42,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Probability of recall now, or at a future date such as an exam | `Scheduler::retrievability` |
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
 | Cap new items and reviews per day | `Scheduler::session` with `DailyLimits` |
+| Show how many reviews the coming days hold | `Scheduler::forecast` |
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
 | Fit the model to a learner's history (`fit` feature) | `fit::fit` |
 | Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
@@ -137,6 +138,35 @@ The engine keeps no state between calls, so it has to be told what was
 already studied today. `Studied::since` counts that from review logs; any
 set of logs that includes today's will do.
 
+## Workload forecast
+
+`forecast` projects the study load for each of the coming days, for a
+"reviews due this week" chart or to show what a new-items setting will cost:
+
+```rust
+// The next 30 days, introducing 10 new items a day.
+for day in scheduler.forecast(&cards, now, 30, 10) {
+    println!(
+        "{}: {} new, {} reviews, about {:.0} forgotten",
+        day.start, day.new_items, day.reviews, day.expected_forgotten
+    );
+}
+```
+
+It plays every item forward under the current policy, assuming each review
+happens when it falls due and is rated Good, so an item with short intervals
+is counted each time it comes round. Everything already due counts today.
+Days follow the day boundary if one is set, and are otherwise 24-hour
+windows from `now`.
+
+Two things it leaves out, both deliberately:
+
+- **Forgetting.** Forgotten items return sooner and add relearning steps.
+  The review counts are therefore a floor; `expected_forgotten` says how
+  many lapses the model predicts each day.
+- **Daily limits.** The forecast shows what falls due, which is what a limit
+  has to be judged against.
+
 ## Interval fuzz
 
 Items learned in one sitting tend to come back in one sitting, again and
@@ -224,6 +254,7 @@ which every language implementation must pass:
   per-item retention targets and exact elapsed time: the reference truncates
   elapsed time to whole days, and this crate deliberately does not.
 - **Session vectors** cover the study queue under daily limits.
+- **Forecast vectors** cover the workload forecast.
 
 ## Not included
 

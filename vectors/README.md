@@ -8,6 +8,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
 | `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, clock skew, non-default parameters |
 | `session-canonical.json` | The Rust implementation in `rust/` | The study queue under daily limits: ordering, limits, and where new items go |
+| `forecast-canonical.json` | The Rust implementation in `rust/` | The workload forecast: reviews per day over a horizon |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
@@ -191,6 +192,37 @@ To build the queue:
    where new item `i` (counting from 0) of `n` goes after the first
    `(i + 1) * reviews / (n + 1)` reviews, by integer division.
 
+## Forecast file
+
+`forecast-canonical.json` holds one deck, in the session file's card format,
+and scenarios that each forecast the study load from `now`. A scenario gives
+a `config` as in the scheduler files (default parameters), the number of
+`days`, and `new_items_per_day`. `expect` is one entry per day:
+
+```json
+{ "start": 34610000, "new_items": 2, "steps": 4, "reviews": 4,
+  "expected_forgotten": 0.6271 }
+```
+
+Counts and `start` are compared exactly, `expected_forgotten` within
+tolerance.
+
+To build the forecast:
+
+1. Day 0 starts at the start of the learner's day containing `now` if the
+   config has a day boundary, and at `now` otherwise. Day `d` starts
+   `d * 86400` seconds later. A time belongs to the day whose 24 hours
+   contain it; times past the last day are outside the forecast.
+2. Take each card in turn. Its first review is at `max(due, now)`. For a
+   `new` card it is also no earlier than the start of day
+   `k / new_items_per_day` (integer division), where `k` counts the new
+   cards before it; with `new_items_per_day` of 0, new cards are skipped.
+3. While the review time is inside the forecast: add one to that day's
+   `new_items`, `steps` or `reviews` according to the card's phase (`steps`
+   for `learning` and `relearning`); for a `review` card also add one minus
+   its predicted recall at that time to `expected_forgotten`; then review
+   the card there with `good`, and move to its new due time.
+
 ## Changing the vectors
 
 - **Reference file:** edit the scenarios in `generate_reference.py` and run
@@ -200,5 +232,5 @@ To build the queue:
   and no `expect`, then run
   `REPS_BLESS_VECTORS=1 cargo test --test conformance` in `rust/` to fill in
   the expectations. Do the same after a deliberate behaviour change, and
-  review the diff: every changed number is a change every port must follow. For the session file, add a scenario without
-  `expect` and run the same command.
+  review the diff: every changed number is a change every port must follow. For the session and forecast files, add a scenario
+  without `expect` and run the same command.

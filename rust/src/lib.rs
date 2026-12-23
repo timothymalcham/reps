@@ -37,6 +37,7 @@ mod card;
 mod day;
 #[cfg(feature = "fit")]
 pub mod fit;
+mod forecast;
 mod fsrs;
 mod fuzz;
 pub mod grading;
@@ -47,6 +48,7 @@ mod session;
 
 pub use card::{Card, Phase, Rating, Retention, RetentionError, ReviewLog, SECS_PER_DAY};
 pub use day::DayBoundary;
+pub use forecast::ForecastDay;
 pub use fsrs::{Fsrs, ParameterError, PARAMETER_COUNT};
 pub use history::Observation;
 pub use model::{MemoryModel, MemoryState};

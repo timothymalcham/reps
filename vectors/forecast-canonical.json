@@ -1,0 +1,641 @@
+{
+  "format": 1,
+  "source": "reps Rust implementation",
+  "now": 34610000,
+  "cards": [
+    {
+      "id": "review-0",
+      "phase": "review",
+      "step": 0,
+      "stability": 20.0,
+      "difficulty": 5.0,
+      "due": 31154000,
+      "last_review": 29426000
+    },
+    {
+      "id": "new-0",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 0,
+      "last_review": null
+    },
+    {
+      "id": "review-1",
+      "phase": "review",
+      "step": 0,
+      "stability": 3.0,
+      "difficulty": 6.0,
+      "due": 34610000,
+      "last_review": 34350800
+    },
+    {
+      "id": "review-2",
+      "phase": "review",
+      "step": 0,
+      "stability": 10.0,
+      "difficulty": 7.5,
+      "due": 34646399,
+      "last_review": 33782399
+    },
+    {
+      "id": "review-3",
+      "phase": "review",
+      "step": 0,
+      "stability": 10.0,
+      "difficulty": 7.5,
+      "due": 34646400,
+      "last_review": 33782400
+    },
+    {
+      "id": "new-1",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 1,
+      "last_review": null
+    },
+    {
+      "id": "review-4",
+      "phase": "review",
+      "step": 0,
+      "stability": 0.6,
+      "difficulty": 9.0,
+      "due": 34783100,
+      "last_review": 34696700
+    },
+    {
+      "id": "review-5",
+      "phase": "review",
+      "step": 0,
+      "stability": 60.0,
+      "difficulty": 4.0,
+      "due": 35042000,
+      "last_review": 29858000
+    },
+    {
+      "id": "learning-0",
+      "phase": "learning",
+      "step": 1,
+      "stability": 2.3,
+      "difficulty": 2.1,
+      "due": 34610400,
+      "last_review": 34609800
+    },
+    {
+      "id": "relearning-0",
+      "phase": "relearning",
+      "step": 0,
+      "stability": 1.2,
+      "difficulty": 8.0,
+      "due": 34609100,
+      "last_review": 34608500
+    },
+    {
+      "id": "new-2",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 2,
+      "last_review": null
+    },
+    {
+      "id": "review-6",
+      "phase": "review",
+      "step": 0,
+      "stability": 100.0,
+      "difficulty": 3.0,
+      "due": 35387601,
+      "last_review": 26747601
+    },
+    {
+      "id": "review-7",
+      "phase": "review",
+      "step": 0,
+      "stability": 14.0,
+      "difficulty": 2.0,
+      "due": 35819599,
+      "last_review": 34609999
+    },
+    {
+      "id": "review-8",
+      "phase": "review",
+      "step": 0,
+      "stability": 14.0,
+      "difficulty": 2.0,
+      "due": 35819600,
+      "last_review": 34610000
+    },
+    {
+      "id": "new-3",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 3,
+      "last_review": null
+    },
+    {
+      "id": "new-4",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 4,
+      "last_review": null
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "existing-items-two-weeks",
+      "description": "No new items. Days are 24-hour windows from `now`.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "days": 14,
+      "new_items_per_day": 0,
+      "expect": [
+        {
+          "start": 34610000,
+          "new_items": 0,
+          "steps": 2,
+          "reviews": 4,
+          "expected_forgotten": 0.4906118964268291
+        },
+        {
+          "start": 34696400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.08562146873409693
+        },
+        {
+          "start": 34782800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 2,
+          "expected_forgotten": 0.22941079528217145
+        },
+        {
+          "start": 34869200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 34955600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 2,
+          "expected_forgotten": 0.21864469647867724
+        },
+        {
+          "start": 35042000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35128400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35214800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.0904028174071344
+        },
+        {
+          "start": 35301200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35387600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35474000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.10189293148820333
+        },
+        {
+          "start": 35560400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.10037642735591201
+        },
+        {
+          "start": 35646800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35733200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 3,
+          "expected_forgotten": 0.2974901605407775
+        }
+      ]
+    },
+    {
+      "name": "two-new-items-a-day",
+      "description": "New items introduced two a day in the order supplied, each taken through its learning steps.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "days": 14,
+      "new_items_per_day": 2,
+      "expect": [
+        {
+          "start": 34610000,
+          "new_items": 2,
+          "steps": 4,
+          "reviews": 4,
+          "expected_forgotten": 0.4906118964268291
+        },
+        {
+          "start": 34696400,
+          "new_items": 2,
+          "steps": 2,
+          "reviews": 1,
+          "expected_forgotten": 0.08562146873409693
+        },
+        {
+          "start": 34782800,
+          "new_items": 1,
+          "steps": 1,
+          "reviews": 4,
+          "expected_forgotten": 0.4104242833274624
+        },
+        {
+          "start": 34869200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 2,
+          "expected_forgotten": 0.18101348804529094
+        },
+        {
+          "start": 34955600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 3,
+          "expected_forgotten": 0.3091514405013227
+        },
+        {
+          "start": 35042000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35128400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35214800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.0904028174071344
+        },
+        {
+          "start": 35301200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35387600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35474000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.10189293148820333
+        },
+        {
+          "start": 35560400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.10037642735591201
+        },
+        {
+          "start": 35646800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35733200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 5,
+          "expected_forgotten": 0.497852482420302
+        }
+      ]
+    },
+    {
+      "name": "with-a-day-boundary",
+      "description": "UTC-5 with days starting at 4am: the first day starts before `now`, and reviews land at the start of a day.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        }
+      },
+      "days": 10,
+      "new_items_per_day": 1,
+      "expect": [
+        {
+          "start": 34592400,
+          "new_items": 1,
+          "steps": 3,
+          "reviews": 4,
+          "expected_forgotten": 0.4906118964268291
+        },
+        {
+          "start": 34678800,
+          "new_items": 1,
+          "steps": 1,
+          "reviews": 1,
+          "expected_forgotten": 0.07227305375657556
+        },
+        {
+          "start": 34765200,
+          "new_items": 1,
+          "steps": 1,
+          "reviews": 4,
+          "expected_forgotten": 0.38948640065618967
+        },
+        {
+          "start": 34851600,
+          "new_items": 1,
+          "steps": 1,
+          "reviews": 1,
+          "expected_forgotten": 0.09028279002639161
+        },
+        {
+          "start": 34938000,
+          "new_items": 1,
+          "steps": 1,
+          "reviews": 2,
+          "expected_forgotten": 0.19865300186778023
+        },
+        {
+          "start": 35024400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 3,
+          "expected_forgotten": 0.2911728824888854
+        },
+        {
+          "start": 35110800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09028279002639161
+        },
+        {
+          "start": 35197200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09299148629130483
+        },
+        {
+          "start": 35283600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35370000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        }
+      ]
+    },
+    {
+      "name": "no-steps-high-retention",
+      "description": "A 95% target and no steps: shorter intervals, so more repeat reviews within the horizon.",
+      "config": {
+        "desired_retention": 0.95,
+        "learning_steps": [],
+        "relearning_steps": [],
+        "maximum_interval_days": 36500
+      },
+      "days": 21,
+      "new_items_per_day": 5,
+      "expect": [
+        {
+          "start": 34610000,
+          "new_items": 5,
+          "steps": 2,
+          "reviews": 4,
+          "expected_forgotten": 0.4906118964268291
+        },
+        {
+          "start": 34696400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 7,
+          "expected_forgotten": 0.40465948201551083
+        },
+        {
+          "start": 34782800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 2,
+          "expected_forgotten": 0.1825651270028169
+        },
+        {
+          "start": 34869200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.07132056854376223
+        },
+        {
+          "start": 34955600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 9,
+          "expected_forgotten": 0.4550767738131922
+        },
+        {
+          "start": 35042000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35128400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.061376482253599596
+        },
+        {
+          "start": 35214800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.04888191597942071
+        },
+        {
+          "start": 35301200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.0432284936805547
+        },
+        {
+          "start": 35387600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 3,
+          "expected_forgotten": 0.19820874556026225
+        },
+        {
+          "start": 35474000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 35560400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.0473084656355629
+        },
+        {
+          "start": 35646800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 8,
+          "expected_forgotten": 0.40459554530456887
+        },
+        {
+          "start": 35733200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35819600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.09999999999999998
+        },
+        {
+          "start": 35906000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.04637587561507217
+        },
+        {
+          "start": 35992400,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 36078800,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 36165200,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        },
+        {
+          "start": 36251600,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 1,
+          "expected_forgotten": 0.04736136505926336
+        },
+        {
+          "start": 36338000,
+          "new_items": 0,
+          "steps": 0,
+          "reviews": 0,
+          "expected_forgotten": 0.0
+        }
+      ]
+    }
+  ]
+}
