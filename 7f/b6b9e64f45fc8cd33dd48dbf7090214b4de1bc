@@ -1,0 +1,33 @@
+LICENSE-MIT
+  s_7143edd23c5f0b::t_f33d7eba5aba27 1-27
+rust/Cargo.toml
+  s_7143edd23c5f0b::t_f33d7eba5aba27 8-12
+LICENSE-APACHE
+  s_7143edd23c5f0b::t_f33d7eba5aba27 1-176
+README.md
+  s_7143edd23c5f0b::t_f33d7eba5aba27 1-42
+rust/README.md
+  s_7143edd23c5f0b::t_4d47e292984ab8 276,296-300
+.github/workflows/ci.yml
+  s_7143edd23c5f0b::t_f33d7eba5aba27 1-65
+rust/LICENSE-APACHE
+  s_7143edd23c5f0b::t_61d36d83ae728b 1
+rust/LICENSE-MIT
+  s_7143edd23c5f0b::t_89706defb4ae24 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7fb6b9e64f45fc8cd33dd48dbf7090214b4de1bc",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
