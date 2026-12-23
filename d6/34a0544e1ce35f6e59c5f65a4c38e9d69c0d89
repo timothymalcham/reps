@@ -1,0 +1,31 @@
+vectors/README.md
+  s_7143edd23c5f0b::t_2c24c4ae46eb52 11,195-225,235-236
+rust/src/lib.rs
+  s_7143edd23c5f0b::t_9ab9a6ca60147e 40,51
+rust/src/forecast.rs
+  s_7143edd23c5f0b::t_9ab9a6ca60147e 1-66,68-74,76-78,80-196,198-231
+  s_7143edd23c5f0b::t_d3e3c9783af5a2 197
+  s_7143edd23c5f0b::t_17fe5d7d8bdecf 67,75,79
+rust/tests/conformance.rs
+  s_7143edd23c5f0b::t_d3e3c9783af5a2 277-328,347-351
+vectors/forecast-canonical.json
+  s_7143edd23c5f0b::t_d3e3c9783af5a2 1-641
+rust/README.md
+  s_7143edd23c5f0b::t_2c24c4ae46eb52 45,141-169,257
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d634a0544e1ce35f6e59c5f65a4c38e9d69c0d89",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
