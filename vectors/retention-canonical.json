@@ -1,0 +1,306 @@
+{
+  "format": 1,
+  "source": "reps Rust implementation",
+  "scenarios": [
+    {
+      "name": "default-one-year",
+      "description": "Default policy and parameters over a year.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "targets": [
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        0.97
+      ],
+      "horizon_days": 365,
+      "items": 300,
+      "expect": [
+        {
+          "retention": 0.7,
+          "reviews": 6.593333333333334,
+          "lapses": 1.0833333333333333,
+          "average_recall": 0.7997473658513683
+        },
+        {
+          "retention": 0.75,
+          "reviews": 7.586666666666667,
+          "lapses": 1.1766666666666667,
+          "average_recall": 0.8738085295831298
+        },
+        {
+          "retention": 0.8,
+          "reviews": 8.19,
+          "lapses": 1.13,
+          "average_recall": 0.8953304109927979
+        },
+        {
+          "retention": 0.85,
+          "reviews": 8.82,
+          "lapses": 0.91,
+          "average_recall": 0.9294166667551871
+        },
+        {
+          "retention": 0.9,
+          "reviews": 9.953333333333333,
+          "lapses": 0.74,
+          "average_recall": 0.9533559505535997
+        },
+        {
+          "retention": 0.95,
+          "reviews": 14.87,
+          "lapses": 0.6866666666666666,
+          "average_recall": 0.97397880486279
+        },
+        {
+          "retention": 0.97,
+          "reviews": 17.713333333333335,
+          "lapses": 0.5266666666666666,
+          "average_recall": 0.9837901036936016
+        }
+      ]
+    },
+    {
+      "name": "no-steps-two-years",
+      "description": "No learning or relearning steps, two years.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [],
+        "relearning_steps": [],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "targets": [
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        0.97
+      ],
+      "horizon_days": 730,
+      "items": 300,
+      "expect": [
+        {
+          "retention": 0.7,
+          "reviews": 6.183333333333334,
+          "lapses": 1.6166666666666667,
+          "average_recall": 0.8364867797371949
+        },
+        {
+          "retention": 0.75,
+          "reviews": 6.736666666666666,
+          "lapses": 1.53,
+          "average_recall": 0.8611577018966972
+        },
+        {
+          "retention": 0.8,
+          "reviews": 8.18,
+          "lapses": 1.52,
+          "average_recall": 0.88544824452942
+        },
+        {
+          "retention": 0.85,
+          "reviews": 8.31,
+          "lapses": 1.1,
+          "average_recall": 0.9220326402296394
+        },
+        {
+          "retention": 0.9,
+          "reviews": 10.623333333333333,
+          "lapses": 0.9833333333333333,
+          "average_recall": 0.9446218280962959
+        },
+        {
+          "retention": 0.95,
+          "reviews": 17.05,
+          "lapses": 0.8966666666666666,
+          "average_recall": 0.9745135194383874
+        },
+        {
+          "retention": 0.97,
+          "reviews": 22.223333333333333,
+          "lapses": 0.7766666666666666,
+          "average_recall": 0.9849651017068648
+        }
+      ]
+    },
+    {
+      "name": "fitted-parameters",
+      "description": "Non-default parameters move the trade-off.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": [
+        0.5,
+        1.0,
+        4.0,
+        12.0,
+        5.5,
+        0.6,
+        2.0,
+        0.05,
+        1.5,
+        0.2,
+        1.0,
+        1.8,
+        0.1,
+        0.3,
+        1.2,
+        0.5,
+        2.5,
+        0.4,
+        0.2,
+        0.1,
+        0.3
+      ],
+      "targets": [
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        0.97
+      ],
+      "horizon_days": 365,
+      "items": 300,
+      "expect": [
+        {
+          "retention": 0.7,
+          "reviews": 6.34,
+          "lapses": 1.0166666666666666,
+          "average_recall": 0.8494540698890569
+        },
+        {
+          "retention": 0.75,
+          "reviews": 6.7,
+          "lapses": 0.99,
+          "average_recall": 0.8883472625266364
+        },
+        {
+          "retention": 0.8,
+          "reviews": 6.423333333333333,
+          "lapses": 0.7766666666666666,
+          "average_recall": 0.8978876910305776
+        },
+        {
+          "retention": 0.85,
+          "reviews": 7.276666666666666,
+          "lapses": 0.72,
+          "average_recall": 0.9328317185190952
+        },
+        {
+          "retention": 0.9,
+          "reviews": 8.46,
+          "lapses": 0.6266666666666667,
+          "average_recall": 0.9543153891765166
+        },
+        {
+          "retention": 0.95,
+          "reviews": 11.85,
+          "lapses": 0.51,
+          "average_recall": 0.9761179958202048
+        },
+        {
+          "retention": 0.97,
+          "reviews": 16.153333333333332,
+          "lapses": 0.42333333333333334,
+          "average_recall": 0.9849351081959434
+        }
+      ]
+    },
+    {
+      "name": "capped-interval-with-fuzz-and-day-boundary",
+      "description": "A 30-day cap, interval fuzz and a day boundary (UTC-5, 4am).",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 30,
+        "fuzz_intervals": true,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        }
+      },
+      "parameters": null,
+      "targets": [
+        0.8,
+        0.9
+      ],
+      "horizon_days": 365,
+      "items": 100,
+      "expect": [
+        {
+          "retention": 0.8,
+          "reviews": 17.77,
+          "lapses": 1.06,
+          "average_recall": 0.9734247293076069
+        },
+        {
+          "retention": 0.9,
+          "reviews": 19.89,
+          "lapses": 0.86,
+          "average_recall": 0.984611246729479
+        }
+      ]
+    },
+    {
+      "name": "short-horizon-few-items",
+      "description": "Ten days, five items: small enough to work through by hand.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "targets": [
+        0.9
+      ],
+      "horizon_days": 10,
+      "items": 5,
+      "expect": [
+        {
+          "retention": 0.9,
+          "reviews": 3.0,
+          "lapses": 0.0,
+          "average_recall": 0.9465875051500526
+        }
+      ]
+    }
+  ]
+}

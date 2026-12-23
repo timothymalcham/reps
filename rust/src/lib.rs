@@ -45,6 +45,7 @@ mod history;
 mod model;
 mod scheduler;
 mod session;
+mod tradeoff;
 
 pub use card::{Card, Phase, Rating, Retention, RetentionError, ReviewLog, SECS_PER_DAY};
 pub use day::DayBoundary;
@@ -54,3 +55,4 @@ pub use history::Observation;
 pub use model::{MemoryModel, MemoryState};
 pub use scheduler::{Config, ConfigError, Preview, QueueOrder, Reviewed, Scheduler};
 pub use session::{DailyLimits, NewItemPlacement, Session, Studied};
+pub use tradeoff::{RetentionOutcome, Simulation};

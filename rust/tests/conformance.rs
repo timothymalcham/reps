@@ -18,7 +18,7 @@ use std::path::PathBuf;
 use reps::grading::{GradingPolicy, Response};
 use reps::{
     calibration, Card, Config, DailyLimits, DayBoundary, Fsrs, MemoryState, NewItemPlacement,
-    Phase, QueueOrder, Rating, Retention, Reviewed, Scheduler, Studied,
+    Phase, QueueOrder, Rating, Retention, Reviewed, Scheduler, Simulation, Studied,
 };
 use serde_json::{json, Map, Value};
 
@@ -494,6 +494,46 @@ fn run_calibration(file: &str, bless: bool) {
     }
 }
 
+/// Runs the retention trade-off vectors.
+fn run_retention(file: &str, bless: bool) {
+    let mut document = load(file);
+    for scenario in document["scenarios"].as_array_mut().unwrap() {
+        let name = scenario["name"].as_str().unwrap().to_owned();
+        let targets: Vec<Retention> = scenario["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(retention)
+            .collect();
+        let simulation = Simulation {
+            horizon_days: count(&scenario["horizon_days"]),
+            items: count(&scenario["items"]),
+        };
+        let outcomes = scheduler(scenario).compare_retention(&targets, &simulation);
+        let actual: Vec<Value> = outcomes
+            .iter()
+            .map(|outcome| {
+                json!({
+                    "retention": outcome.retention.get(),
+                    "reviews": outcome.reviews,
+                    "lapses": outcome.lapses,
+                    "average_recall": outcome.average_recall,
+                })
+            })
+            .collect();
+        let actual = Value::Array(actual);
+        if bless {
+            scenario["expect"] = actual;
+        } else {
+            assert_matches(&scenario["expect"], &actual, &name);
+        }
+    }
+    if bless {
+        let text = serde_json::to_string_pretty(&document).unwrap() + "\n";
+        std::fs::write(path(file), text).unwrap();
+    }
+}
+
 fn bless() -> bool {
     std::env::var_os("REPS_BLESS_VECTORS").is_some()
 }
@@ -526,4 +566,9 @@ fn grading_vectors() {
 #[test]
 fn calibration_vectors() {
     run_calibration("calibration-canonical.json", bless());
+}
+
+#[test]
+fn retention_vectors() {
+    run_retention("retention-canonical.json", bless());
 }

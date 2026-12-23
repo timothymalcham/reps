@@ -23,7 +23,8 @@ Rust is the first.
   passed rather than the time that was planned.
 - **Study queue:** what to study now and in what order, with daily limits
   and pacing for new items.
-- **Planning:** a forecast of the reviews the coming days hold.
+- **Planning:** a forecast of the reviews the coming days hold, and an
+  estimate of what each retention target costs and delivers.
 - **Fitting and evaluation:** fit the model's parameters to a learner's
   history, and measure how well its predictions are calibrated.
 
@@ -33,8 +34,8 @@ See [`rust/README.md`](rust/README.md) for the API and examples.
 
 Read [`vectors/README.md`](vectors/README.md). It specifies the vector
 formats and every rule that is not in the FSRS-6 reference: interval fuzz,
-day boundaries, the study queue, the forecast, manual operations, grading
-and calibration. An
+day boundaries, the study queue, the forecast, manual operations, grading,
+calibration and the retention trade-off. An
 implementation is conformant when it passes every file in `vectors/`.
 
 ## Licence

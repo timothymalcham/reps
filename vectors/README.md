@@ -11,6 +11,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | `forecast-canonical.json` | The Rust implementation in `rust/` | The workload forecast: reviews per day over a horizon |
 | `grading-canonical.json` | The Rust implementation in `rust/` | Turning a response (correct, hints, time taken) into a rating |
 | `calibration-canonical.json` | The Rust implementation in `rust/` | Which reviews are scored, the model's predictions for them, and the log loss, Brier score and calibration curve |
+| `retention-canonical.json` | The Rust implementation in `rust/` | The retention trade-off simulation: reviews, lapses and average recall for each candidate target |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
@@ -300,6 +301,40 @@ to 0..1.
   With zero bins the curve is empty.
 
 With no predictions, `log_loss` and `brier_score` are `null`.
+
+## Retention file
+
+Each scenario in `retention-canonical.json` gives a `config` and
+`parameters` as in the scheduler files, a list of `targets`, a
+`horizon_days` and a number of `items`. `expect` has one entry per target:
+
+```json
+{ "retention": 0.9, "reviews": 9.95, "lapses": 0.74, "average_recall": 0.9534 }
+```
+
+All four are compared within tolerance.
+
+For each target, simulate items `0` to `items - 1` and average over them.
+For item `i`, with `mix` the function given under "Interval fuzz":
+
+1. Create a new card at time 0 whose own retention target is the target
+   being simulated. Review it at time 0 with `good`. That is one review.
+2. Repeat, with `at` the card's due time:
+   - For each whole day `k` from 1 to `horizon_days` not yet sampled, in
+     order, while `k * 86400 <= at`: add the card's predicted recall at
+     time `k * 86400` to the recall total.
+   - If `at >= horizon_days * 86400`, the item is finished.
+   - Choose the rating. For a card in the `review` phase, take its
+     predicted recall `p` at `at` and the item's next draw `u`: `good` if
+     `u < p`, otherwise `again`, which is one lapse. For a card in
+     `learning` or `relearning`, `good`, with no draw.
+   - Review the card at `at` with that rating. That is one review.
+3. The item's `j`th draw, counting from 0, is
+   `(mix(mix(i) XOR j) >> 11) / 2^53`.
+
+`reviews` and `lapses` are the totals divided by `items`, and
+`average_recall` is the recall total divided by `items * horizon_days`.
+Every target uses the same draws.
 
 ## Changing the vectors
 

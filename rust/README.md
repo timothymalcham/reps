@@ -43,6 +43,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
 | Cap new items and reviews per day | `Scheduler::session` with `DailyLimits` |
 | Show how many reviews the coming days hold | `Scheduler::forecast` |
+| Show what a retention target costs and delivers | `Scheduler::compare_retention` |
 | Postpone, bring forward or reset an item | `Card::due_at`, `Card::reset` |
 | Apply a changed policy to existing items | `Scheduler::reschedule` |
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
@@ -169,6 +170,48 @@ Two things it leaves out, both deliberately:
 - **Daily limits.** The forecast shows what falls due, which is what a limit
   has to be judged against.
 
+## Choosing a retention target
+
+`compare_retention` estimates what each candidate target costs in reviews
+and delivers in recall, per item, over a horizon:
+
+```rust
+use reps::{Retention, Simulation};
+
+let targets: Vec<Retention> = [0.8, 0.85, 0.9, 0.95]
+    .into_iter()
+    .map(|p| Retention::new(p).unwrap())
+    .collect();
+for outcome in scheduler.compare_retention(&targets, &Simulation::default()) {
+    println!(
+        "{:.0}%: {:.1} reviews, {:.1} lapses, {:.1}% recalled on a typical day",
+        outcome.retention.get() * 100.0,
+        outcome.reviews,
+        outcome.lapses,
+        outcome.average_recall * 100.0
+    );
+}
+```
+
+With the default parameters, a 300-item run over a year gives roughly:
+
+| Target | Reviews per item | Lapses | Average recall |
+| --- | --- | --- | --- |
+| 80% | 8.2 | 1.1 | 90% |
+| 85% | 8.8 | 0.9 | 93% |
+| 90% | 10.0 | 0.7 | 95% |
+| 95% | 14.9 | 0.7 | 97% |
+| 97% | 17.7 | 0.5 | 98% |
+
+There is no single best row. Recall per review is always highest at the
+lowest target, so read it at the margin: going from 85% to 90% costs about
+one more review per item a year, and from 90% to 95% about five. The answer
+moves with the model's parameters, so run it again after fitting them.
+
+It is a seeded simulation of a learner who forgets exactly as the model
+predicts: repeatable, the same in every language implementation, and only
+as good as the model. It counts reviews, not the time they take.
+
 ## Manual operations
 
 Things a learner or an app does to an item outside a review:
@@ -286,6 +329,7 @@ which every language implementation must pass:
 - **Forecast vectors** cover the workload forecast.
 - **Grading and calibration vectors** cover turning a response into a
   rating, which reviews are scored, and the calibration metrics.
+- **Retention vectors** cover the retention trade-off simulation.
 
 ## Not included
 
