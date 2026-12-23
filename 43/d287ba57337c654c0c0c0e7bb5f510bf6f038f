@@ -1,0 +1,36 @@
+README.md
+  s_7143edd23c5f0b::t_41b42f3a457613 38
+rust/src/card.rs
+  s_7143edd23c5f0b::t_59df1173bfe292 18,21,24,27,129,132,135,138
+  s_7143edd23c5f0b::t_62cac2f40dbdc0 15,126,146-149,151-158,247-254
+rust/tests/serde.rs
+  s_7143edd23c5f0b::t_59df1173bfe292 38-71
+vectors/storage-canonical.json
+  s_7143edd23c5f0b::t_59df1173bfe292 1-630
+rust/README.md
+  s_7143edd23c5f0b::t_41b42f3a457613 216-241,386
+rust/tests/conformance.rs
+  s_7143edd23c5f0b::t_59df1173bfe292 587-622
+rust/src/storage.rs
+  s_7143edd23c5f0b::t_62cac2f40dbdc0 1-177
+vectors/README.md
+  s_7143edd23c5f0b::t_41b42f3a457613 15,351-402,416-417
+rust/src/lib.rs
+  s_7143edd23c5f0b::t_62cac2f40dbdc0 48-49,60-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "43d287ba57337c654c0c0c0e7bb5f510bf6f038f",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
