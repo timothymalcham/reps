@@ -41,6 +41,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Show next intervals on answer buttons | `Scheduler::preview` |
 | Probability of recall now, or at a future date such as an exam | `Scheduler::retrievability` |
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
+| Cap new items and reviews per day | `Scheduler::session` with `DailyLimits` |
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
 | Fit the model to a learner's history (`fit` feature) | `fit::fit` |
 | Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
@@ -102,6 +103,39 @@ let due_today = cards.iter().filter(|card| card.due < end_of_today);
 - There is no time-zone database. Pass the learner's current UTC offset and
   rebuild the scheduler when it changes; across a daylight-saving change,
   due times already stored sit an hour off the new boundary.
+
+## Daily limits
+
+`due_queue` returns everything that is due. `session` returns what fits in
+today's limits:
+
+```rust
+use reps::{DailyLimits, QueueOrder, Studied};
+
+let limits = DailyLimits::default(); // 20 new items, 200 reviews a day
+let start_of_day = boundary.start_of_day(now);
+let studied = Studied::since(&todays_logs, start_of_day);
+
+let session = scheduler.session(cards, now, QueueOrder::default(), &limits, studied);
+for id in session.queue { /* study */ }
+println!("{} more reviews waiting", session.reviews_held_back);
+```
+
+- Items in learning or relearning steps are always included: they were
+  started or forgotten today and their steps are time-sensitive.
+- When reviews exceed the limit, the first in the chosen order are kept. The
+  default order keeps the items closest to being forgotten.
+- New items are taken in the order you supply, so that order is your
+  curriculum.
+- By default new items also count towards the review limit, so a backlog
+  that fills the day pauses new material until the learner catches up. Set
+  `new_items_count_as_reviews: false` to keep the two separate.
+- `new_item_placement` puts new items after the reviews (the default),
+  before them, or spread evenly through them.
+
+The engine keeps no state between calls, so it has to be told what was
+already studied today. `Studied::since` counts that from review logs; any
+set of logs that includes today's will do.
 
 ## Interval fuzz
 
@@ -189,6 +223,7 @@ which every language implementation must pass:
 - **Canonical vectors** cover what the reference does not have, such as
   per-item retention targets and exact elapsed time: the reference truncates
   elapsed time to whole days, and this crate deliberately does not.
+- **Session vectors** cover the study queue under daily limits.
 
 ## Not included
 

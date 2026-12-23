@@ -1,0 +1,471 @@
+{
+  "format": 1,
+  "source": "reps Rust implementation",
+  "now": 34560000,
+  "cards": [
+    {
+      "id": "new-0",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 0,
+      "last_review": null
+    },
+    {
+      "id": "review-0",
+      "phase": "review",
+      "step": 0,
+      "stability": 20.0,
+      "difficulty": 5.0,
+      "due": 33696000,
+      "last_review": 31968000
+    },
+    {
+      "id": "new-1",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 5,
+      "last_review": null
+    },
+    {
+      "id": "review-1",
+      "phase": "review",
+      "step": 0,
+      "stability": 100.0,
+      "difficulty": 3.0,
+      "due": 25920000,
+      "last_review": 17280000
+    },
+    {
+      "id": "learning-0",
+      "phase": "learning",
+      "step": 0,
+      "stability": 2.3,
+      "difficulty": 2.1,
+      "due": 34559900,
+      "last_review": 34559300
+    },
+    {
+      "id": "review-2",
+      "phase": "review",
+      "step": 0,
+      "stability": 10.0,
+      "difficulty": 7.5,
+      "due": 34387200,
+      "last_review": 33523200
+    },
+    {
+      "id": "new-2",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 9,
+      "last_review": null
+    },
+    {
+      "id": "review-3",
+      "phase": "review",
+      "step": 0,
+      "stability": 3.0,
+      "difficulty": 6.0,
+      "due": 34560000,
+      "last_review": 34300800
+    },
+    {
+      "id": "relearning-0",
+      "phase": "relearning",
+      "step": 0,
+      "stability": 1.2,
+      "difficulty": 8.0,
+      "due": 34559100,
+      "last_review": 34558500
+    },
+    {
+      "id": "review-4",
+      "phase": "review",
+      "step": 0,
+      "stability": 60.0,
+      "difficulty": 4.0,
+      "due": 34473600,
+      "last_review": 29289600
+    },
+    {
+      "id": "review-5",
+      "phase": "review",
+      "step": 0,
+      "stability": 10.0,
+      "difficulty": 5.0,
+      "due": 34646400,
+      "last_review": 33782400
+    },
+    {
+      "id": "new-not-yet",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 34560001,
+      "last_review": null
+    },
+    {
+      "id": "review-6",
+      "phase": "review",
+      "step": 0,
+      "stability": 8.0,
+      "difficulty": 9.0,
+      "due": 31363200,
+      "last_review": 30672000
+    },
+    {
+      "id": "new-3",
+      "phase": "new",
+      "step": 0,
+      "stability": null,
+      "difficulty": null,
+      "due": 11,
+      "last_review": null
+    },
+    {
+      "id": "review-7",
+      "phase": "review",
+      "step": 0,
+      "stability": 14.0,
+      "difficulty": 2.0,
+      "due": 34473600,
+      "last_review": 33264000
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "no-limits",
+      "description": "Every due item: steps by due time, reviews, then new items in the order supplied.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": null,
+        "reviews": null,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-6",
+          "review-1",
+          "review-0",
+          "review-2",
+          "review-7",
+          "review-4",
+          "review-3",
+          "new-0",
+          "new-1",
+          "new-2",
+          "new-3"
+        ],
+        "steps": 2,
+        "reviews": 7,
+        "new_items": 4,
+        "reviews_held_back": 0,
+        "new_items_held_back": 0
+      }
+    },
+    {
+      "name": "no-limits-by-due-time",
+      "description": "Reviews ordered by how long they have been due.",
+      "order": "due_time",
+      "limits": {
+        "new_items": null,
+        "reviews": null,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-1",
+          "review-6",
+          "review-0",
+          "review-2",
+          "review-4",
+          "review-7",
+          "review-3",
+          "new-0",
+          "new-1",
+          "new-2",
+          "new-3"
+        ],
+        "steps": 2,
+        "reviews": 7,
+        "new_items": 4,
+        "reviews_held_back": 0,
+        "new_items_held_back": 0
+      }
+    },
+    {
+      "name": "limits-keep-the-riskiest-reviews",
+      "description": "Four reviews and two new items; the reviews kept are those with the lowest predicted recall.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": 2,
+        "reviews": 4,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-6",
+          "review-1",
+          "review-0",
+          "review-2",
+          "new-0",
+          "new-1"
+        ],
+        "steps": 2,
+        "reviews": 4,
+        "new_items": 2,
+        "reviews_held_back": 3,
+        "new_items_held_back": 2
+      }
+    },
+    {
+      "name": "new-items-count-as-reviews",
+      "description": "A limit of eight leaves room for all seven reviews and one new item.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": 3,
+        "reviews": 8,
+        "new_items_count_as_reviews": true,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-6",
+          "review-1",
+          "review-0",
+          "review-2",
+          "review-7",
+          "review-4",
+          "review-3",
+          "new-0"
+        ],
+        "steps": 2,
+        "reviews": 7,
+        "new_items": 1,
+        "reviews_held_back": 0,
+        "new_items_held_back": 3
+      }
+    },
+    {
+      "name": "backlog-pauses-new-items",
+      "description": "The reviews fill the limit, so no new items are introduced.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": 3,
+        "reviews": 5,
+        "new_items_count_as_reviews": true,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-6",
+          "review-1",
+          "review-0",
+          "review-2",
+          "review-7"
+        ],
+        "steps": 2,
+        "reviews": 5,
+        "new_items": 0,
+        "reviews_held_back": 2,
+        "new_items_held_back": 4
+      }
+    },
+    {
+      "name": "already-studied-today",
+      "description": "Two new items and three reviews were done earlier today; both count, and the new items also count against the review limit.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": 4,
+        "reviews": 9,
+        "new_items_count_as_reviews": true,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 2,
+        "reviews": 3
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-6",
+          "review-1",
+          "review-0",
+          "review-2"
+        ],
+        "steps": 2,
+        "reviews": 4,
+        "new_items": 0,
+        "reviews_held_back": 3,
+        "new_items_held_back": 4
+      }
+    },
+    {
+      "name": "zero-limits-still-show-steps",
+      "description": "Items in learning or relearning steps are never held back.",
+      "order": "lowest_retrievability",
+      "limits": {
+        "new_items": 0,
+        "reviews": 0,
+        "new_items_count_as_reviews": true,
+        "new_item_placement": "after_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0"
+        ],
+        "steps": 2,
+        "reviews": 0,
+        "new_items": 0,
+        "reviews_held_back": 7,
+        "new_items_held_back": 4
+      }
+    },
+    {
+      "name": "new-items-spread",
+      "description": "New items spaced evenly through the reviews.",
+      "order": "due_time",
+      "limits": {
+        "new_items": null,
+        "reviews": null,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "spread"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "review-1",
+          "new-0",
+          "review-6",
+          "new-1",
+          "review-0",
+          "review-2",
+          "new-2",
+          "review-4",
+          "new-3",
+          "review-7",
+          "review-3"
+        ],
+        "steps": 2,
+        "reviews": 7,
+        "new_items": 4,
+        "reviews_held_back": 0,
+        "new_items_held_back": 0
+      }
+    },
+    {
+      "name": "new-items-spread-with-few-reviews",
+      "description": "More new items than reviews.",
+      "order": "due_time",
+      "limits": {
+        "new_items": null,
+        "reviews": 2,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "spread"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "new-0",
+          "new-1",
+          "review-1",
+          "new-2",
+          "new-3",
+          "review-6"
+        ],
+        "steps": 2,
+        "reviews": 2,
+        "new_items": 4,
+        "reviews_held_back": 5,
+        "new_items_held_back": 0
+      }
+    },
+    {
+      "name": "new-items-before-reviews",
+      "description": "New items first, after the steps.",
+      "order": "due_time",
+      "limits": {
+        "new_items": 2,
+        "reviews": 3,
+        "new_items_count_as_reviews": false,
+        "new_item_placement": "before_reviews"
+      },
+      "studied": {
+        "new_items": 0,
+        "reviews": 0
+      },
+      "expect": {
+        "queue": [
+          "relearning-0",
+          "learning-0",
+          "new-0",
+          "new-1",
+          "review-1",
+          "review-6",
+          "review-0"
+        ],
+        "steps": 2,
+        "reviews": 3,
+        "new_items": 2,
+        "reviews_held_back": 4,
+        "new_items_held_back": 2
+      }
+    }
+  ]
+}

@@ -133,7 +133,7 @@ pub enum QueueOrder {
 }
 
 /// Where a due item sorts in the study queue; variants are in queue order.
-enum QueuePosition {
+pub(crate) enum QueuePosition {
     /// In a learning or relearning step, which is time-sensitive.
     Step { due: i64 },
     /// A long-interval review; lower `key` is studied sooner.
@@ -363,13 +363,25 @@ impl<M: MemoryModel> Scheduler<M> {
     /// Items in learning or relearning steps come first, by due time, because
     /// their short steps are time-sensitive. Long-interval reviews follow in
     /// the given `order`, then never-reviewed items in their original order.
-    /// Cap new items per session by truncating that tail.
+    /// To cap how much is studied in a day, use
+    /// [`session`](Self::session) instead.
     pub fn due_queue<'a, T>(
         &self,
         items: impl IntoIterator<Item = (T, &'a Card)>,
         now: i64,
         order: QueueOrder,
     ) -> Vec<T> {
+        let due = self.sorted_due(items, now, order);
+        due.into_iter().map(|(_, item)| item).collect()
+    }
+
+    /// The due items with their queue positions, in queue order.
+    pub(crate) fn sorted_due<'a, T>(
+        &self,
+        items: impl IntoIterator<Item = (T, &'a Card)>,
+        now: i64,
+        order: QueueOrder,
+    ) -> Vec<(QueuePosition, T)> {
         let mut due: Vec<(QueuePosition, T)> = items
             .into_iter()
             .filter(|(_, card)| card.is_due(now))
@@ -391,7 +403,7 @@ impl<M: MemoryModel> Scheduler<M> {
             .collect();
         // Stable, so ties keep the caller's order.
         due.sort_by(|a, b| a.0.cmp(&b.0));
-        due.into_iter().map(|(_, item)| item).collect()
+        due
     }
 }
 

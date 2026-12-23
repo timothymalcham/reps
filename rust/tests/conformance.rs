@@ -15,7 +15,10 @@
 
 use std::path::PathBuf;
 
-use reps::{Card, Config, DayBoundary, Fsrs, Phase, Rating, Retention, Reviewed, Scheduler};
+use reps::{
+    Card, Config, DailyLimits, DayBoundary, Fsrs, MemoryState, NewItemPlacement, Phase, QueueOrder,
+    Rating, Retention, Reviewed, Scheduler, Studied,
+};
 use serde_json::{json, Map, Value};
 
 /// Relative tolerance for stability, difficulty, elapsed days and
@@ -183,6 +186,98 @@ fn run(file: &str, bless: bool) {
     }
 }
 
+fn limit(value: &Value) -> u32 {
+    // `null` means no limit.
+    value.as_u64().map_or(u32::MAX, |limit| limit as u32)
+}
+
+fn count(value: &Value) -> u32 {
+    value.as_u64().expect("a count") as u32
+}
+
+fn session_card(card: &Value) -> Card {
+    let memory = card["stability"].as_f64().map(|stability| MemoryState {
+        stability,
+        difficulty: card["difficulty"].as_f64().unwrap(),
+    });
+    Card {
+        phase: match card["phase"].as_str().unwrap() {
+            "new" => Phase::New,
+            "learning" => Phase::Learning,
+            "review" => Phase::Review,
+            "relearning" => Phase::Relearning,
+            other => panic!("unknown phase {other}"),
+        },
+        step: count(&card["step"]),
+        memory,
+        due: card["due"].as_i64().unwrap(),
+        last_review: card["last_review"].as_i64(),
+        ..Card::new(0)
+    }
+}
+
+/// Runs the session vectors: one deck, many limits. With `bless`, rewrites
+/// the expectations instead of checking them.
+fn run_sessions(file: &str, bless: bool) {
+    let mut document = load(file);
+    let now = document["now"].as_i64().unwrap();
+    let deck: Vec<(String, Card)> = document["cards"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|card| (card["id"].as_str().unwrap().to_owned(), session_card(card)))
+        .collect();
+    let scheduler = Scheduler::default();
+
+    for scenario in document["scenarios"].as_array_mut().unwrap() {
+        let name = scenario["name"].as_str().unwrap().to_owned();
+        let limits = &scenario["limits"];
+        let limits = DailyLimits {
+            new_items: limit(&limits["new_items"]),
+            reviews: limit(&limits["reviews"]),
+            new_items_count_as_reviews: limits["new_items_count_as_reviews"].as_bool().unwrap(),
+            new_item_placement: match limits["new_item_placement"].as_str().unwrap() {
+                "after_reviews" => NewItemPlacement::AfterReviews,
+                "spread" => NewItemPlacement::Spread,
+                "before_reviews" => NewItemPlacement::BeforeReviews,
+                other => panic!("unknown placement {other}"),
+            },
+        };
+        let studied = Studied {
+            new_items: count(&scenario["studied"]["new_items"]),
+            reviews: count(&scenario["studied"]["reviews"]),
+        };
+        let order = match scenario["order"].as_str().unwrap() {
+            "lowest_retrievability" => QueueOrder::LowestRetrievability,
+            "due_time" => QueueOrder::DueTime,
+            other => panic!("unknown order {other}"),
+        };
+        let items = deck.iter().map(|(id, card)| (id.as_str(), card));
+        let session = scheduler.session(items, now, order, &limits, studied);
+        let actual = json!({
+            "queue": session.queue,
+            "steps": session.steps,
+            "reviews": session.reviews,
+            "new_items": session.new_items,
+            "reviews_held_back": session.reviews_held_back,
+            "new_items_held_back": session.new_items_held_back,
+        });
+        if bless {
+            scenario["expect"] = actual;
+        } else {
+            assert_eq!(scenario["expect"], actual, "{name}");
+        }
+    }
+    if bless {
+        let text = serde_json::to_string_pretty(&document).unwrap() + "\n";
+        std::fs::write(path(file), text).unwrap();
+    }
+}
+
+fn bless() -> bool {
+    std::env::var_os("REPS_BLESS_VECTORS").is_some()
+}
+
 #[test]
 fn reference_vectors() {
     run("scheduler-reference.json", false);
@@ -190,6 +285,10 @@ fn reference_vectors() {
 
 #[test]
 fn canonical_vectors() {
-    let bless = std::env::var_os("REPS_BLESS_VECTORS").is_some();
-    run("scheduler-canonical.json", bless);
+    run("scheduler-canonical.json", bless());
+}
+
+#[test]
+fn session_vectors() {
+    run_sessions("session-canonical.json", bless());
 }

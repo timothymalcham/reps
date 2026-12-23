@@ -7,16 +7,18 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | --- | --- | --- |
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
 | `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, clock skew, non-default parameters |
+| `session-canonical.json` | The Rust implementation in `rust/` | The study queue under daily limits: ordering, limits, and where new items go |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
 implementation, which defines this engine's behaviour where it goes beyond
 the reference.
 
-Not covered yet: the due queue, grading, calibration metrics and parameter
-fitting.
+Not covered yet: grading, calibration metrics and parameter fitting.
 
-## Format
+## Scheduler files
+
+`scheduler-reference.json` and `scheduler-canonical.json` share this format.
 
 ```json
 {
@@ -130,13 +132,73 @@ The time of the review itself is not hashed except for a first review, so a
 preview shows the interval the review will set, however long the learner
 takes to answer.
 
+## Session file
+
+`session-canonical.json` holds one deck and many scenarios, each asking for
+today's study queue from that deck at time `now` under different limits.
+Every scenario uses the default configuration and parameters.
+
+```json
+{
+  "format": 1,
+  "now": 34560000,
+  "cards": [
+    { "id": "review-0", "phase": "review", "step": 0, "stability": 20.0,
+      "difficulty": 5.0, "due": 33696000, "last_review": 31968000 }
+  ],
+  "scenarios": [
+    {
+      "name": "limits-keep-the-riskiest-reviews",
+      "order": "lowest_retrievability",
+      "limits": { "new_items": 2, "reviews": 4,
+                  "new_items_count_as_reviews": false,
+                  "new_item_placement": "after_reviews" },
+      "studied": { "new_items": 0, "reviews": 0 },
+      "expect": { "queue": ["relearning-0", "learning-0", "review-6"],
+                  "steps": 2, "reviews": 4, "new_items": 2,
+                  "reviews_held_back": 3, "new_items_held_back": 2 }
+    }
+  ]
+}
+```
+
+A card with `phase` `new` has `null` stability, difficulty and last review.
+A limit of `null` means no limit. Everything in `expect` is compared exactly.
+
+To build the queue:
+
+1. Keep the cards with `due <= now`, and split them by phase: steps
+   (`learning` and `relearning`), reviews, and new items.
+2. Sort the steps by `due`. Sort the reviews by `order`: for
+   `lowest_retrievability`, ascending predicted recall at `now`; for
+   `due_time`, ascending `due`. Both sorts are stable, and new items keep
+   the order they were supplied in.
+3. Work out the room left today:
+
+   ```text
+   review_room = reviews limit - studied.reviews
+   if new_items_count_as_reviews: review_room -= studied.new_items
+   keep the first review_room reviews
+
+   new_room = new_items limit - studied.new_items
+   if new_items_count_as_reviews: new_room = min(new_room, review_room - reviews kept)
+   keep the first new_room new items
+   ```
+
+   Nothing goes below zero. Steps are never limited.
+4. The queue is the steps, then the reviews and new items merged by
+   `new_item_placement`: `after_reviews`, `before_reviews`, or `spread`,
+   where new item `i` (counting from 0) of `n` goes after the first
+   `(i + 1) * reviews / (n + 1)` reviews, by integer division.
+
 ## Changing the vectors
 
 - **Reference file:** edit the scenarios in `generate_reference.py` and run
   it (`pip install fsrs==6.3.4`). Never edit the JSON by hand or regenerate
   it from this engine: its value is that it comes from elsewhere.
-- **Canonical file:** add a scenario with `rating` and `at` for each review
+- **Canonical files:** for the scheduler file, add a scenario with `rating` and `at` for each review
   and no `expect`, then run
   `REPS_BLESS_VECTORS=1 cargo test --test conformance` in `rust/` to fill in
   the expectations. Do the same after a deliberate behaviour change, and
-  review the diff: every changed number is a change every port must follow.
+  review the diff: every changed number is a change every port must follow. For the session file, add a scenario without
+  `expect` and run the same command.
