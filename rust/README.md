@@ -43,6 +43,8 @@ append(reviewed.log);                            // history, for fitting and rep
 | What to study, in order, including after a long absence | `Scheduler::due_queue` |
 | Cap new items and reviews per day | `Scheduler::session` with `DailyLimits` |
 | Show how many reviews the coming days hold | `Scheduler::forecast` |
+| Postpone, bring forward or reset an item | `Card::due_at`, `Card::reset` |
+| Apply a changed policy to existing items | `Scheduler::reschedule` |
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
 | Fit the model to a learner's history (`fit` feature) | `fit::fit` |
 | Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
@@ -166,6 +168,33 @@ Two things it leaves out, both deliberately:
   many lapses the model predicts each day.
 - **Daily limits.** The forecast shows what falls due, which is what a limit
   has to be judged against.
+
+## Manual operations
+
+Things a learner or an app does to an item outside a review:
+
+```rust
+let postponed = card.due_at(card.due + 7 * SECS_PER_DAY); // or any date
+let forgotten = card.reset(now);                          // new again
+let updated = scheduler.reschedule(&card);                // new policy, same memory
+```
+
+- **`Card::due_at`** moves the due time and nothing else. The next review
+  still updates memory from the time that actually passed, so a postponed
+  item is treated as the late review it is.
+- **`Card::reset`** makes the item new again, keeping only its own retention
+  target. Leave reviews logged before the reset out of `replay`.
+- **`Scheduler::reschedule`** recomputes a long-interval item's due time
+  from its memory and last review under the current policy. A change to the
+  retention target, the parameters, the maximum interval or the day
+  boundary otherwise only reaches each item at its next review; run this
+  over existing items to apply it now. Items that have already decayed
+  below a raised target come out due immediately.
+
+Two operations need no support from the engine. To **suspend** an item,
+leave it out of what you pass to `session`, `due_queue` and `forecast`. To
+**undo** a review, keep the card you had before it: `review` returns a new
+card and never changes the old one.
 
 ## Interval fuzz
 

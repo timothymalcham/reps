@@ -1895,6 +1895,563 @@
           }
         }
       ]
+    },
+    {
+      "name": "manual-postpone-and-advance",
+      "description": "A due date pushed back 30 days and reviewed then, and one brought forward and reviewed early. Memory updates from the time that actually passed.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 0,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 691200,
+            "scheduled_secs": 691200,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 691200,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 38.90514998232685,
+            "difficulty": 1.0,
+            "due": 4060800,
+            "scheduled_secs": 3369600,
+            "lapses": 0,
+            "elapsed_days": 8.0,
+            "retrievability": 0.9024733005284542
+          }
+        },
+        {
+          "operation": "set_due",
+          "due": 5184000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 38.90514998232685,
+            "difficulty": 1.0,
+            "due": 5184000,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 5184000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 178.05707008083212,
+            "difficulty": 1.0,
+            "due": 20563200,
+            "scheduled_secs": 15379200,
+            "lapses": 0,
+            "elapsed_days": 52.0,
+            "retrievability": 0.8788644330876306
+          }
+        },
+        {
+          "operation": "set_due",
+          "due": 5270400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 178.05707008083212,
+            "difficulty": 1.0,
+            "due": 5270400,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "hard",
+          "at": 5270400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 180.03610312673254,
+            "difficulty": 4.010608969296839,
+            "due": 20822400,
+            "scheduled_secs": 15552000,
+            "lapses": 0,
+            "elapsed_days": 1.0,
+            "retrievability": 0.9991536927183804
+          }
+        },
+        {
+          "rating": "good",
+          "at": 5875200,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 195.84318710683002,
+            "difficulty": 4.00182672962438,
+            "due": 22809600,
+            "scheduled_secs": 16934400,
+            "lapses": 0,
+            "elapsed_days": 7.0,
+            "retrievability": 0.9942482240271251
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual-reset",
+      "description": "A reset item is new again and schedules as a new item would; its own 95% target survives.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": 0.95
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 0,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 600,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 600,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 87000,
+            "scheduled_secs": 86400,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "rating": "again",
+          "at": 432000,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.6825972701449784,
+            "difficulty": 7.392238132342694,
+            "due": 432600,
+            "scheduled_secs": 600,
+            "lapses": 1,
+            "elapsed_days": 4.993055555555555,
+            "retrievability": 0.838983662984017
+          }
+        },
+        {
+          "operation": "reset",
+          "at": 518400,
+          "expect": {
+            "phase": "new",
+            "step": 0,
+            "stability": null,
+            "difficulty": null,
+            "due": 518400,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 518430,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 519030,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "rating": "good",
+          "at": 519030,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 605430,
+            "scheduled_secs": 86400,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "rating": "good",
+          "at": 777600,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 13.817043586612947,
+            "difficulty": 2.1043313908464474,
+            "due": 1296000,
+            "scheduled_secs": 518400,
+            "lapses": 0,
+            "elapsed_days": 2.9927083333333333,
+            "retrievability": 0.8811331497760111
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual-reschedule-after-retention-change",
+      "description": "The item's target is changed and its due date recomputed from its last review each time. Items in steps are left alone.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "good",
+          "at": 0,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 600,
+            "scheduled_secs": 600,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "operation": "set_retention",
+          "desired_retention": 0.8,
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 600,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "learning",
+            "step": 1,
+            "stability": 2.3065,
+            "difficulty": 2.118103970459015,
+            "due": 600,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 600,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 691800,
+            "scheduled_secs": 691200,
+            "lapses": 0,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9995456304854935
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 2.3065,
+            "difficulty": 2.1112142357853942,
+            "due": 691800,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 864000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 25.11898867648327,
+            "difficulty": 2.1043313908464474,
+            "due": 8035200,
+            "scheduled_secs": 7171200,
+            "lapses": 0,
+            "elapsed_days": 9.993055555555555,
+            "retrievability": 0.7744340668082227
+          }
+        },
+        {
+          "operation": "set_retention",
+          "desired_retention": 0.97,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 25.11898867648327,
+            "difficulty": 2.1043313908464474,
+            "due": 8035200,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 25.11898867648327,
+            "difficulty": 2.1043313908464474,
+            "due": 1382400,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "set_retention",
+          "desired_retention": null,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 25.11898867648327,
+            "difficulty": 2.1043313908464474,
+            "due": 1382400,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 25.11898867648327,
+            "difficulty": 2.1043313908464474,
+            "due": 3024000,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "easy",
+          "at": 3456000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 174.33915234528405,
+            "difficulty": 1.0,
+            "due": 18489600,
+            "scheduled_secs": 15033600,
+            "lapses": 0,
+            "elapsed_days": 30.0,
+            "retrievability": 0.8873437504624634
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 174.33915234528405,
+            "difficulty": 1.0,
+            "due": 18489600,
+            "lapses": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "manual-reschedule-with-fuzz-and-day-boundary",
+      "description": "Rescheduling with interval fuzz and a day boundary (UTC-5, 4am): the days are fuzzed afresh and counted from the start of the day of the last review.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500,
+        "fuzz_intervals": true,
+        "day_boundary": {
+          "utc_offset_secs": -18000,
+          "rollover_hour": 4
+        }
+      },
+      "parameters": null,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 936000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 1501200,
+            "scheduled_secs": 565200,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 1674000,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 2160003,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 53.24465272579412,
+            "difficulty": 1.0,
+            "due": 7030800,
+            "scheduled_secs": 4870797,
+            "lapses": 0,
+            "elapsed_days": 14.166701388888889,
+            "retrievability": 0.8592654694358198
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 53.24465272579412,
+            "difficulty": 1.0,
+            "due": 6339600,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 53.24465272579412,
+            "difficulty": 1.0,
+            "due": 6339600,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "set_retention",
+          "desired_retention": 0.85,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 53.24465272579412,
+            "difficulty": 1.0,
+            "due": 6339600,
+            "lapses": 0
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 53.24465272579412,
+            "difficulty": 1.0,
+            "due": 10832400,
+            "lapses": 0
+          }
+        },
+        {
+          "rating": "good",
+          "at": 7776000,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 223.28498008958277,
+            "difficulty": 1.0,
+            "due": 45910800,
+            "scheduled_secs": 38134800,
+            "lapses": 0,
+            "elapsed_days": 64.99996527777778,
+            "retrievability": 0.8857197109438083
+          }
+        },
+        {
+          "operation": "reschedule",
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 223.28498008958277,
+            "difficulty": 1.0,
+            "due": 45306000,
+            "lapses": 0
+          }
+        }
+      ]
     }
   ]
 }

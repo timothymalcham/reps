@@ -180,6 +180,28 @@ impl Card {
         }
     }
 
+    /// This item due at `due` instead: postponed, brought forward, or
+    /// pinned to a date the learner chose. Nothing else changes. The next
+    /// review still updates memory from the time that actually passed, so
+    /// an item studied later than its schedule intended is treated as the
+    /// overdue review it is.
+    pub fn due_at(self, due: i64) -> Self {
+        Self { due, ..self }
+    }
+
+    /// This item as if never reviewed, due at `now`: memory, phase and
+    /// counts are cleared, and its own retention target, if any, is kept.
+    ///
+    /// Reviews logged before a reset no longer describe the item. Keep them
+    /// for fitting and calibration if you like, but leave them out of
+    /// [`Scheduler::replay`](crate::Scheduler::replay).
+    pub fn reset(self, now: i64) -> Self {
+        Self {
+            desired_retention: self.desired_retention,
+            ..Self::new(now)
+        }
+    }
+
     /// Whether the item is due at `now`.
     pub fn is_due(&self, now: i64) -> bool {
         self.due <= now

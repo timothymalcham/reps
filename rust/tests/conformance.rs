@@ -101,6 +101,39 @@ fn phase(phase: Phase) -> &'static str {
     }
 }
 
+/// The card fields a manual operation can change, in the vector format.
+fn card_state(card: &Card) -> Map<String, Value> {
+    let state = json!({
+        "phase": phase(card.phase),
+        "step": card.step,
+        "stability": card.memory.map(|memory| memory.stability),
+        "difficulty": card.memory.map(|memory| memory.difficulty),
+        "due": card.due,
+        "lapses": card.lapses,
+    });
+    match state {
+        Value::Object(map) => map,
+        _ => unreachable!("json! built an object"),
+    }
+}
+
+/// Applies a manual operation to the card.
+fn operate(scheduler: &Scheduler, card: Card, operation: &Value) -> Card {
+    match operation["operation"].as_str().unwrap() {
+        "set_due" => card.due_at(operation["due"].as_i64().unwrap()),
+        "reset" => card.reset(operation["at"].as_i64().unwrap()),
+        "set_retention" => Card {
+            desired_retention: match &operation["desired_retention"] {
+                Value::Null => None,
+                target => Some(retention(target)),
+            },
+            ..card
+        },
+        "reschedule" => scheduler.reschedule(&card),
+        other => panic!("unknown operation {other}"),
+    }
+}
+
 /// Everything a review produces, in the vector format.
 fn outcome(reviewed: &Reviewed) -> Map<String, Value> {
     let memory = reviewed.card.memory.expect("a reviewed card has memory");
@@ -140,13 +173,22 @@ fn run(file: &str, bless: bool) {
         let new = new_card(scenario);
         let mut card = new;
         let mut history = Vec::new();
+        let mut manual = false;
 
         let reviews = scenario["reviews"].as_array_mut().unwrap();
         assert!(!reviews.is_empty(), "{name}: no reviews");
         for (i, review) in reviews.iter_mut().enumerate() {
-            let (rating, at) = (rating(review), review["at"].as_i64().unwrap());
-            let reviewed = scheduler.review(&card, rating, at);
-            let actual = outcome(&reviewed);
+            // A step is a review, or a manual operation on the card.
+            let (next, actual) = if review.get("operation").is_some() {
+                manual = true;
+                let next = operate(&scheduler, card, review);
+                (next, card_state(&next))
+            } else {
+                let (rating, at) = (rating(review), review["at"].as_i64().unwrap());
+                let reviewed = scheduler.review(&card, rating, at);
+                history.push((rating, at));
+                (reviewed.card, outcome(&reviewed))
+            };
             if bless {
                 review["expect"] = Value::Object(actual);
             } else {
@@ -164,13 +206,13 @@ fn run(file: &str, bless: bool) {
                     );
                 }
             }
-            card = reviewed.card;
-            history.push((rating, at));
+            card = next;
         }
 
         // Replaying a history gives the same card, whatever order it is
-        // supplied in, provided its timestamps are strictly increasing.
-        if history.windows(2).all(|pair| pair[0].1 < pair[1].1) {
+        // supplied in, provided its timestamps are strictly increasing and
+        // nothing but reviews happened to the card.
+        if !manual && history.windows(2).all(|pair| pair[0].1 < pair[1].1) {
             assert_eq!(scheduler.replay(new, &history), card, "{name}: replay");
             history.reverse();
             assert_eq!(

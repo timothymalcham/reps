@@ -9,7 +9,7 @@ use crate::fsrs::Fsrs;
 use crate::fuzz;
 use crate::grading::{GradingPolicy, Response};
 use crate::history::{elapsed_days, Observation, Timeline};
-use crate::model::MemoryModel;
+use crate::model::{MemoryModel, MemoryState};
 
 /// Scheduling policy settings.
 ///
@@ -261,26 +261,7 @@ impl<M: MemoryModel> Scheduler<M> {
             None => None,
         };
         let (phase, step, scheduled_secs) = in_step.unwrap_or_else(|| {
-            let days = self
-                .model
-                .interval(&memory, desired_retention.get())
-                .round();
-            // `as` saturates, and NaN becomes 0, which the clamp lifts to 1.
-            let maximum = i64::from(self.config.maximum_interval_days);
-            let days = (days as i64).clamp(1, maximum);
-            let days = match self.config.fuzz_intervals {
-                true => fuzz::apply(days, maximum, card, rating, now),
-                false => days,
-            };
-            let secs = days * SECS_PER_DAY;
-            let secs = match self.config.day_boundary {
-                // Count the days from the start of the learner's day.
-                Some(boundary) => boundary
-                    .start_of_day(now)
-                    .saturating_add(secs)
-                    .saturating_sub(now),
-                None => secs,
-            };
+            let secs = self.long_interval(&memory, desired_retention, card, rating as u64, now);
             (Phase::Review, 0, secs)
         });
 
@@ -356,6 +337,72 @@ impl<M: MemoryModel> Scheduler<M> {
             .fold(card, |card, review| {
                 self.review(&card, review.rating, review.reviewed_at).card
             })
+    }
+
+    /// Seconds from `at` until an item with this memory is next due: the
+    /// model's interval in whole days, fuzzed and aligned to the learner's
+    /// day as configured. `card` and `salt` only choose the fuzz.
+    fn long_interval(
+        &self,
+        memory: &MemoryState,
+        target: Retention,
+        card: &Card,
+        salt: u64,
+        at: i64,
+    ) -> i64 {
+        let days = self.model.interval(memory, target.get()).round();
+        // `as` saturates, and NaN becomes 0, which the clamp lifts to 1.
+        let maximum = i64::from(self.config.maximum_interval_days);
+        let days = (days as i64).clamp(1, maximum);
+        let days = match self.config.fuzz_intervals {
+            true => fuzz::apply(days, maximum, card, salt, at),
+            false => days,
+        };
+        let secs = days * SECS_PER_DAY;
+        match self.config.day_boundary {
+            // Count the days from the start of the learner's day.
+            Some(boundary) => boundary
+                .start_of_day(at)
+                .saturating_add(secs)
+                .saturating_sub(at),
+            None => secs,
+        }
+    }
+
+    /// Recomputes when a long-interval item is due, from its memory and
+    /// last review, under the current policy. Use it on existing items
+    /// after changing the retention target, the model's parameters, the
+    /// maximum interval or the day boundary; without it a change only
+    /// takes effect as each item is next reviewed.
+    ///
+    /// The item's memory is untouched. The new due time may already have
+    /// passed: after raising the target, items that have decayed below it
+    /// are due now. Items that are new or in learning or relearning steps
+    /// are returned unchanged.
+    ///
+    /// With interval fuzz on, the item is fuzzed afresh, so its due time
+    /// can move by a few days even if nothing else changed. Calling this
+    /// again gives the same result.
+    pub fn reschedule(&self, card: &Card) -> Card {
+        let (Phase::Review, Some(memory), Some(last_review)) =
+            (card.phase, card.memory, card.last_review)
+        else {
+            return *card;
+        };
+        let target = card
+            .desired_retention
+            .unwrap_or(self.config.desired_retention);
+        // Fuzz from the review time, not the due time being replaced, so
+        // that rescheduling twice changes nothing.
+        let as_reviewed = Card {
+            due: last_review,
+            ..*card
+        };
+        let secs = self.long_interval(&memory, target, &as_reviewed, fuzz::RESCHEDULE, last_review);
+        Card {
+            due: last_review.saturating_add(secs),
+            ..*card
+        }
     }
 
     /// The due items among `items`, in the order they should be studied.
@@ -970,6 +1017,127 @@ mod tests {
             assert!(card.due - now <= 10 * DAY);
             assert_eq!((card.due - day_start).rem_euclid(DAY), 0);
         }
+    }
+
+    #[test]
+    fn rescheduling_under_an_unchanged_policy_changes_nothing() {
+        let boundary = Config {
+            day_boundary: Some(NEW_YORK_4AM),
+            ..Config::default()
+        };
+        for config in [Config::default(), boundary] {
+            let s = Scheduler::new(config).unwrap();
+            let mut card = Card::new(0);
+            for (rating, at) in [
+                (Rating::Good, 5),
+                (Rating::Good, 700),
+                (Rating::Hard, 4 * DAY + 999),
+                (Rating::Again, 30 * DAY),
+                (Rating::Good, 30 * DAY + 600),
+                (Rating::Easy, 33 * DAY),
+            ] {
+                card = s.review(&card, rating, at).card;
+                assert_eq!(s.reschedule(&card), card, "{rating:?} at {at}");
+            }
+        }
+    }
+
+    #[test]
+    fn rescheduling_applies_a_changed_policy_from_the_last_review() {
+        let old = Scheduler::default();
+        let card = old.review(&graduated(&old), Rating::Good, 9 * DAY).card;
+        let interval = |s: &Scheduler| (s.reschedule(&card).due - 9 * DAY) / DAY;
+        let with = |config: Config| Scheduler::new(config).unwrap();
+
+        let stricter = with(Config {
+            desired_retention: retention(0.97),
+            ..Config::default()
+        });
+        let laxer = with(Config {
+            desired_retention: retention(0.8),
+            ..Config::default()
+        });
+        let capped = with(Config {
+            maximum_interval_days: 5,
+            ..Config::default()
+        });
+        assert!(interval(&stricter) < interval(&old) && interval(&old) < interval(&laxer));
+        assert_eq!(interval(&capped), 5);
+        // What a review under the new policy would have set.
+        let reviewed_strictly = stricter
+            .review(&graduated(&old), Rating::Good, 9 * DAY)
+            .card;
+        assert_eq!(stricter.reschedule(&card), reviewed_strictly);
+
+        // Memory, counts and the item's own target are untouched.
+        let own = card.with_retention(retention(0.8));
+        let rescheduled = stricter.reschedule(&own);
+        assert_eq!(
+            rescheduled,
+            Card {
+                due: rescheduled.due,
+                ..own
+            }
+        );
+        assert_eq!((rescheduled.due - 9 * DAY) / DAY, interval(&laxer));
+    }
+
+    #[test]
+    fn rescheduling_leaves_new_and_step_items_alone_and_is_stable_under_fuzz() {
+        let fuzzed = fuzzing(Config::default());
+        let new = Card::new(77);
+        let learning = fuzzed.review(&new, Rating::Good, 100).card;
+        assert_eq!(fuzzed.reschedule(&new), new);
+        assert_eq!(fuzzed.reschedule(&learning), learning);
+
+        let card = fuzzed
+            .review(&graduated(&fuzzed), Rating::Good, 9 * DAY)
+            .card;
+        let once = fuzzed.reschedule(&card);
+        assert_eq!(fuzzed.reschedule(&once), once);
+        let exact = (Scheduler::default().reschedule(&card).due - 9 * DAY) / DAY;
+        let (shortest, longest) = fuzz::range(exact, 36_500);
+        assert!((shortest..=longest).contains(&((once.due - 9 * DAY) / DAY)));
+    }
+
+    #[test]
+    fn a_moved_due_date_changes_only_when_the_item_is_due() {
+        let s = Scheduler::default();
+        let card = graduated(&s);
+        let postponed = card.due_at(card.due + 20 * DAY);
+        assert_eq!(
+            postponed,
+            Card {
+                due: card.due + 20 * DAY,
+                ..card
+            }
+        );
+        assert!(!postponed.is_due(card.due) && postponed.is_due(card.due + 20 * DAY));
+        // The late review is scored on the time that really passed.
+        let late = s.review(&postponed, Rating::Good, postponed.due);
+        let same_moment = s.review(&card, Rating::Good, postponed.due);
+        assert_eq!(late.card.memory, same_moment.card.memory);
+        assert_eq!(late.log.elapsed_days, same_moment.log.elapsed_days);
+    }
+
+    #[test]
+    fn a_reset_item_is_new_again_but_keeps_its_own_target() {
+        let s = Scheduler::default();
+        let studied = s.review(&graduated(&s), Rating::Again, 9 * DAY).card;
+        assert_eq!(studied.reset(50 * DAY), Card::new(50 * DAY));
+        let own = studied.with_retention(retention(0.95));
+        let reset = own.reset(50 * DAY);
+        assert_eq!(reset, Card::new(50 * DAY).with_retention(retention(0.95)));
+        // It then schedules exactly as a new item would.
+        assert_eq!(
+            s.review(&reset, Rating::Good, 51 * DAY).card,
+            s.review(
+                &Card::new(0).with_retention(retention(0.95)),
+                Rating::Good,
+                51 * DAY
+            )
+            .card
+        );
     }
 
     #[test]

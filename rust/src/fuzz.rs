@@ -4,7 +4,7 @@
 //! Everything here is integer arithmetic, so every language implementation
 //! picks the same day. `vectors/README.md` specifies it for porters.
 
-use crate::card::{Card, Rating};
+use crate::card::Card;
 
 /// The inclusive range of days an interval of `days` may be moved to, given
 /// the longest interval allowed. Intervals under three days are left alone.
@@ -29,10 +29,11 @@ pub(crate) fn range(days: i64, maximum_days: i64) -> (i64, i64) {
 
 /// Picks the day within the fuzz range for this review of this card.
 ///
-/// The choice depends only on the card as it was before the review and the
-/// rating, so a preview shows the interval the review will set, and
+/// `salt` is the rating's grade for a review and [`RESCHEDULE`] for a
+/// reschedule. The choice depends only on the card as it was before and the
+/// salt, so a preview shows the interval the review will set, and
 /// replaying a history gives the same due times.
-pub(crate) fn apply(days: i64, maximum_days: i64, card: &Card, rating: Rating, now: i64) -> i64 {
+pub(crate) fn apply(days: i64, maximum_days: i64, card: &Card, salt: u64, now: i64) -> i64 {
     let (shortest, longest) = range(days, maximum_days);
     if shortest == longest {
         return shortest;
@@ -44,11 +45,15 @@ pub(crate) fn apply(days: i64, maximum_days: i64, card: &Card, rating: Rating, n
         card.last_review.unwrap_or(now) as u64,
         u64::from(card.reps),
         u64::from(card.lapses),
-        rating as u64,
+        salt,
     ];
     let hash = fields.iter().fold(0, |hash, field| mix(hash ^ field));
     shortest + (hash % (longest - shortest + 1) as u64) as i64
 }
+
+/// The salt for [`Scheduler::reschedule`](crate::Scheduler::reschedule),
+/// which no rating's grade uses.
+pub(crate) const RESCHEDULE: u64 = 0;
 
 /// One step of the SplitMix64 generator.
 fn mix(value: u64) -> u64 {
@@ -61,6 +66,7 @@ fn mix(value: u64) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::card::Rating;
 
     const NO_CAP: i64 = 36_500;
 
@@ -112,8 +118,8 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for due in 0..500 {
             let card = Card::new(due);
-            let picked = apply(30, NO_CAP, &card, Rating::Good, 1_000);
-            assert_eq!(picked, apply(30, NO_CAP, &card, Rating::Good, 1_000));
+            let picked = apply(30, NO_CAP, &card, Rating::Good as u64, 1_000);
+            assert_eq!(picked, apply(30, NO_CAP, &card, Rating::Good as u64, 1_000));
             assert!((shortest..=longest).contains(&picked));
             seen.insert(picked);
         }

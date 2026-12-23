@@ -6,7 +6,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | File | Source | Covers |
 | --- | --- | --- |
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
-| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, clock skew, non-default parameters |
+| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, manual operations, clock skew, non-default parameters |
 | `session-canonical.json` | The Rust implementation in `rust/` | The study queue under daily limits: ordering, limits, and where new items go |
 | `forecast-canonical.json` | The Rust implementation in `rust/` | The workload forecast: reviews per day over a horizon |
 
@@ -87,6 +87,28 @@ One more rule, which needs no extra data: where a scenario's timestamps are
 strictly increasing, replaying its reviews onto the new card must give the
 final card, in whatever order the reviews are supplied.
 
+## Manual operations
+
+An entry in `reviews` with an `operation` instead of a `rating` changes the
+card without a review. Its `expect` holds only card fields: `phase`, `step`,
+`stability`, `difficulty` (both `null` for a new card), `due` and `lapses`.
+The replay rule does not apply to scenarios with operations.
+
+| Entry | Effect |
+| --- | --- |
+| `{ "operation": "set_due", "due": 5184000 }` | The card is due at `due`. Nothing else changes. |
+| `{ "operation": "reset", "at": 518400 }` | The card becomes a new card due at `at`, keeping only its own retention target. |
+| `{ "operation": "set_retention", "desired_retention": 0.8 }` | Sets the card's own target, or clears it with `null`. The due time does not change. |
+| `{ "operation": "reschedule" }` | Recomputes `due` from the card's memory and last review, as below. |
+
+A reschedule changes only cards in the `review` phase. It computes the long
+interval exactly as a review at the time of the last review would, from the
+card's current memory and target: round the model's interval to whole days,
+clamp to 1 and `maximum_interval_days`, apply fuzz if on (with the two
+substitutions given under "Interval fuzz"), and count the days from the
+start of the learner's day containing the last review if there is a day
+boundary. The new `due` is the last review time plus that interval.
+
 ## Interval fuzz
 
 With `fuzz_intervals` on, a long interval is moved by a few days so that
@@ -112,7 +134,9 @@ Start from `days`, the interval after rounding and clamping to 1 and
    unsigned 64-bit integer (two's complement for negative times), in this
    order: `due`; the time of the last review, or the time of this review if
    there was none; the number of reviews so far; `lapses`; and the rating as
-   1 (`again`) to 4 (`easy`).
+   1 (`again`) to 4 (`easy`). For a reschedule (see "Manual operations"),
+   use the time of the last review in place of `due`, and 0 in place of the
+   rating.
 
    ```text
    hash = 0
