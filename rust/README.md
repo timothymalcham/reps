@@ -284,6 +284,8 @@ which every language implementation must pass:
   elapsed time to whole days, and this crate deliberately does not.
 - **Session vectors** cover the study queue under daily limits.
 - **Forecast vectors** cover the workload forecast.
+- **Grading and calibration vectors** cover turning a response into a
+  rating, which reviews are scored, and the calibration metrics.
 
 ## Not included
 

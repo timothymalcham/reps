@@ -33,7 +33,8 @@ See [`rust/README.md`](rust/README.md) for the API and examples.
 
 Read [`vectors/README.md`](vectors/README.md). It specifies the vector
 formats and every rule that is not in the FSRS-6 reference: interval fuzz,
-day boundaries, the study queue, the forecast and manual operations. An
+day boundaries, the study queue, the forecast, manual operations, grading
+and calibration. An
 implementation is conformant when it passes every file in `vectors/`.
 
 ## Licence

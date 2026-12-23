@@ -9,13 +9,16 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, manual operations, clock skew, non-default parameters |
 | `session-canonical.json` | The Rust implementation in `rust/` | The study queue under daily limits: ordering, limits, and where new items go |
 | `forecast-canonical.json` | The Rust implementation in `rust/` | The workload forecast: reviews per day over a horizon |
+| `grading-canonical.json` | The Rust implementation in `rust/` | Turning a response (correct, hints, time taken) into a rating |
+| `calibration-canonical.json` | The Rust implementation in `rust/` | Which reviews are scored, the model's predictions for them, and the log loss, Brier score and calibration curve |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
 implementation, which defines this engine's behaviour where it goes beyond
 the reference.
 
-Not covered yet: grading, calibration metrics and parameter fitting.
+Not covered: parameter fitting. An optimiser's result will not match across
+languages to a tight tolerance, so each implementation tests its own.
 
 ## Scheduler files
 
@@ -247,6 +250,57 @@ To build the forecast:
    its predicted recall at that time to `expected_forgotten`; then review
    the card there with `good`, and move to its new due time.
 
+## Grading file
+
+`grading-canonical.json` is a list of `cases`, each a `policy`, a `response`
+and the rating to `expect`:
+
+```json
+{ "policy": { "fast_secs": 2.0, "slow_secs": 10.0 },
+  "response": { "correct": true, "hints_used": 0, "response_secs": 1.5 },
+  "expect": "easy" }
+```
+
+Either threshold and `response_secs` may be `null`. The rules, in order:
+
+1. Not correct: `again`.
+2. Any hints used, or a time at or above `slow_secs`: `hard`.
+3. A time at or below `fast_secs`: `easy`.
+4. Otherwise `good`.
+
+A threshold that is `null`, or a `null` time, never matches.
+
+## Calibration file
+
+Each scenario in `calibration-canonical.json` gives either `histories` to
+predict from, or `predictions` directly, and a number of `bins`. `expect`
+holds `log_loss`, `brier_score` and `curve`, and for `histories` also the
+`predictions`. Floats are compared within tolerance, counts exactly.
+
+**Predictions.** A history is a list of `{ "rating", "at" }`, one item's
+reviews, and `parameters` is the model's as in the scheduler files. For
+each history: sort by `at` (stably), then walk it, tracking the memory
+state with the model alone (no steps, no scheduler). The first review sets
+the initial state. For each later review, elapsed days is the time since
+the previous review, never negative. If that is at least one day, the
+review is scored: emit `[predicted recall before the review, recalled]`,
+where recalled means any rating but `again`. Then update the state, whether
+or not the review was scored. The predictions of several histories are
+concatenated in the order given.
+
+**Metrics.** Drop any prediction that is not a number, and clamp the rest
+to 0..1.
+
+- `log_loss`: clamp `p` to `[1e-9, 1 - 1e-9]`; the loss is `-ln(p)` if
+  recalled and `-ln(1 - p)` if not; take the mean.
+- `brier_score`: the mean of `(p - outcome)^2`, with outcome 1 or 0.
+- `curve`: a prediction falls in band `min(floor(p * bins), bins - 1)`.
+  For each band with at least one prediction, in order: `predicted` is the
+  mean prediction, `observed` the fraction recalled, `count` the number.
+  With zero bins the curve is empty.
+
+With no predictions, `log_loss` and `brier_score` are `null`.
+
 ## Changing the vectors
 
 - **Reference file:** edit the scenarios in `generate_reference.py` and run
@@ -256,5 +310,5 @@ To build the forecast:
   and no `expect`, then run
   `REPS_BLESS_VECTORS=1 cargo test --test conformance` in `rust/` to fill in
   the expectations. Do the same after a deliberate behaviour change, and
-  review the diff: every changed number is a change every port must follow. For the session and forecast files, add a scenario
+  review the diff: every changed number is a change every port must follow. For the other canonical files, add a scenario or case
   without `expect` and run the same command.

@@ -3,9 +3,9 @@
 //! the format.
 //!
 //! `scheduler-reference.json` comes from the Python FSRS reference and is
-//! never written from here. `scheduler-canonical.json` covers behaviour the
+//! never written from here. The `*-canonical.json` files cover behaviour the
 //! reference does not have; after a deliberate behaviour change, regenerate
-//! its expectations with
+//! their expectations with
 //!
 //! ```text
 //! REPS_BLESS_VECTORS=1 cargo test --test conformance
@@ -15,9 +15,10 @@
 
 use std::path::PathBuf;
 
+use reps::grading::{GradingPolicy, Response};
 use reps::{
-    Card, Config, DailyLimits, DayBoundary, Fsrs, MemoryState, NewItemPlacement, Phase, QueueOrder,
-    Rating, Retention, Reviewed, Scheduler, Studied,
+    calibration, Card, Config, DailyLimits, DayBoundary, Fsrs, MemoryState, NewItemPlacement,
+    Phase, QueueOrder, Rating, Retention, Reviewed, Scheduler, Studied,
 };
 use serde_json::{json, Map, Value};
 
@@ -64,13 +65,7 @@ fn scheduler(scenario: &Value) -> Scheduler {
             }),
         fuzz_intervals: config.get("fuzz_intervals") == Some(&Value::Bool(true)),
     };
-    let model = match scenario["parameters"].as_array() {
-        Some(parameters) => {
-            let parameters: Vec<f64> = parameters.iter().map(|v| v.as_f64().unwrap()).collect();
-            Fsrs::new(parameters.try_into().expect("21 parameters")).unwrap()
-        }
-        None => Fsrs::default(),
-    };
+    let model = model(&scenario["parameters"]);
     Scheduler::with_model(model, config).unwrap()
 }
 
@@ -368,6 +363,137 @@ fn run_forecasts(file: &str, bless: bool) {
     }
 }
 
+/// The 21 model parameters of a scenario, or the defaults for `null`.
+fn model(parameters: &Value) -> Fsrs {
+    match parameters.as_array() {
+        Some(parameters) => {
+            let parameters: Vec<f64> = parameters.iter().map(|v| v.as_f64().unwrap()).collect();
+            Fsrs::new(parameters.try_into().expect("21 parameters")).unwrap()
+        }
+        None => Fsrs::default(),
+    }
+}
+
+/// Checks `actual` against `expected` field by field, floats within
+/// tolerance, through arrays and objects.
+fn assert_matches(expected: &Value, actual: &Value, context: &str) {
+    match (expected, actual) {
+        (Value::Array(e), Value::Array(a)) => {
+            assert_eq!(e.len(), a.len(), "{context}: length");
+            for (i, (e, a)) in e.iter().zip(a).enumerate() {
+                assert_matches(e, a, &format!("{context}[{i}]"));
+            }
+        }
+        (Value::Object(e), Value::Object(a)) => {
+            assert_eq!(e.len(), a.len(), "{context}: fields");
+            for (field, e) in e {
+                assert_matches(e, &a[field], &format!("{context}.{field}"));
+            }
+        }
+        _ => assert!(
+            matches(expected, actual),
+            "{context}: expected {expected}, got {actual}"
+        ),
+    }
+}
+
+/// Runs the grading vectors: a policy and a response give a rating.
+fn run_grading(file: &str, bless: bool) {
+    let mut document = load(file);
+    for (i, case) in document["cases"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .enumerate()
+    {
+        let policy = GradingPolicy {
+            fast_secs: case["policy"]["fast_secs"].as_f64(),
+            slow_secs: case["policy"]["slow_secs"].as_f64(),
+        };
+        let response = Response {
+            correct: case["response"]["correct"].as_bool().unwrap(),
+            hints_used: count(&case["response"]["hints_used"]),
+            response_secs: case["response"]["response_secs"].as_f64(),
+        };
+        let actual = json!(match policy.grade(&response) {
+            Rating::Again => "again",
+            Rating::Hard => "hard",
+            Rating::Good => "good",
+            Rating::Easy => "easy",
+        });
+        if bless {
+            case["expect"] = actual;
+        } else {
+            assert_eq!(case["expect"], actual, "case {i}: {case}");
+        }
+    }
+    if bless {
+        let text = serde_json::to_string_pretty(&document).unwrap() + "\n";
+        std::fs::write(path(file), text).unwrap();
+    }
+}
+
+/// Runs the calibration vectors: predictions from histories, and the
+/// metrics computed from predictions.
+fn run_calibration(file: &str, bless: bool) {
+    let mut document = load(file);
+    for scenario in document["scenarios"].as_array_mut().unwrap() {
+        let name = scenario["name"].as_str().unwrap().to_owned();
+        let mut actual = Map::new();
+        let predictions: Vec<(f64, bool)> = match scenario.get("histories") {
+            Some(histories) => {
+                let model = model(&scenario["parameters"]);
+                let predictions: Vec<(f64, bool)> = histories
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|history| {
+                        let history: Vec<(Rating, i64)> = history
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|review| (rating(review), review["at"].as_i64().unwrap()))
+                            .collect();
+                        calibration::predictions(&model, &history)
+                    })
+                    .collect();
+                actual.insert("predictions".into(), json!(predictions));
+                predictions
+            }
+            None => scenario["predictions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|pair| (pair[0].as_f64().unwrap(), pair[1].as_bool().unwrap()))
+                .collect(),
+        };
+        let bins = scenario["bins"].as_u64().unwrap() as usize;
+        let curve: Vec<Value> = calibration::curve(predictions.iter().copied(), bins)
+            .iter()
+            .map(|bin| json!({ "predicted": bin.predicted, "observed": bin.observed, "count": bin.count }))
+            .collect();
+        actual.insert(
+            "log_loss".into(),
+            json!(calibration::log_loss(predictions.iter().copied())),
+        );
+        actual.insert(
+            "brier_score".into(),
+            json!(calibration::brier_score(predictions.iter().copied())),
+        );
+        actual.insert("curve".into(), Value::Array(curve));
+        let actual = Value::Object(actual);
+        if bless {
+            scenario["expect"] = actual;
+        } else {
+            assert_matches(&scenario["expect"], &actual, &name);
+        }
+    }
+    if bless {
+        let text = serde_json::to_string_pretty(&document).unwrap() + "\n";
+        std::fs::write(path(file), text).unwrap();
+    }
+}
+
 fn bless() -> bool {
     std::env::var_os("REPS_BLESS_VECTORS").is_some()
 }
@@ -390,4 +516,14 @@ fn session_vectors() {
 #[test]
 fn forecast_vectors() {
     run_forecasts("forecast-canonical.json", bless());
+}
+
+#[test]
+fn grading_vectors() {
+    run_grading("grading-canonical.json", bless());
+}
+
+#[test]
+fn calibration_vectors() {
+    run_calibration("calibration-canonical.json", bless());
 }

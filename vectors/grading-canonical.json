@@ -1,0 +1,786 @@
+{
+  "format": 1,
+  "source": "reps Rust implementation",
+  "cases": [
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 0,
+        "response_secs": 1.0
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 2,
+        "response_secs": null
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": null
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 1.5
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.0
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.5
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 5.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 8.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 10.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 30.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 1.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 3,
+        "response_secs": null
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 2.0,
+        "slow_secs": 10.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 20.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 0,
+        "response_secs": 1.0
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 2,
+        "response_secs": null
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": null
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 1.5
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.5
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 5.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 8.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 10.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 30.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 1.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 3,
+        "response_secs": null
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 20.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 0,
+        "response_secs": 1.0
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 2,
+        "response_secs": null
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": null
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 1.5
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.0
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.5
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 5.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 8.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 10.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 30.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 1.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 3,
+        "response_secs": null
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 3.0,
+        "slow_secs": null
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 20.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 0,
+        "response_secs": 1.0
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 2,
+        "response_secs": null
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": null
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 1.5
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.5
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 5.0
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 8.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 10.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 30.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 1.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 3,
+        "response_secs": null
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": null,
+        "slow_secs": 8.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 20.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 0,
+        "response_secs": 1.0
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": false,
+        "hints_used": 2,
+        "response_secs": null
+      },
+      "expect": "again"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": null
+      },
+      "expect": "good"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 1.5
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.0
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 2.5
+      },
+      "expect": "easy"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 5.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 8.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 10.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 0,
+        "response_secs": 30.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 1.0
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 3,
+        "response_secs": null
+      },
+      "expect": "hard"
+    },
+    {
+      "policy": {
+        "fast_secs": 5.0,
+        "slow_secs": 5.0
+      },
+      "response": {
+        "correct": true,
+        "hints_used": 1,
+        "response_secs": 20.0
+      },
+      "expect": "hard"
+    }
+  ]
+}
