@@ -12,6 +12,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | `grading-canonical.json` | The Rust implementation in `rust/` | Turning a response (correct, hints, time taken) into a rating |
 | `calibration-canonical.json` | The Rust implementation in `rust/` | Which reviews are scored, the model's predictions for them, and the log loss, Brier score and calibration curve |
 | `retention-canonical.json` | The Rust implementation in `rust/` | The retention trade-off simulation: reviews, lapses and average recall for each candidate target |
+| `storage-canonical.json` | Written by hand | The stored JSON shape of a card and a review log, and what must be refused on loading |
 
 A failure against the reference file means the model is wrong. A failure
 against the canonical file means the port differs from the Rust
@@ -347,6 +348,58 @@ For item `i`, with `mix` the function given under "Interval fuzz":
 `average_recall` is the recall total divided by `items * horizon_days`.
 Every target uses the same draws.
 
+## Storage file
+
+`storage-canonical.json` fixes how a card and a review log are stored as
+JSON, so data written by one implementation can be read by another and by
+later versions. `storage_version` is the version current implementations
+write.
+
+A card:
+
+```json
+{ "version": 1, "phase": "review", "step": 0,
+  "memory": { "stability": 38.905, "difficulty": 1.0 },
+  "due": 1704060800, "last_review": 1700691200,
+  "reps": 7, "lapses": 2, "desired_retention": null }
+```
+
+A review log:
+
+```json
+{ "version": 1, "rating": "again", "reviewed_at": 1700691200,
+  "elapsed_days": 8.0, "retrievability": 0.9012, "phase": "review",
+  "scheduled_secs": 600, "desired_retention": 0.85,
+  "response": { "correct": false, "hints_used": 2, "response_secs": 14.5 } }
+```
+
+Each `valid` case has a `type` (`card` or `review_log`), a `stored` form to
+load, and the `canonical` form it must be written back as. Each `invalid`
+case has a `stored` form that loading must refuse.
+
+Writing:
+
+- Always write `version`, every field, and `null` for a missing value.
+- `phase` is `new`, `learning`, `review` or `relearning`; `rating` is
+  `again`, `hard`, `good` or `easy`. Times are whole seconds.
+
+Reading:
+
+- A missing `version` is version 1. Refuse any version other than those
+  the implementation knows.
+- `memory`, `last_review`, `desired_retention`, `elapsed_days`,
+  `retrievability` and `response` may be absent, which means `null`. Every
+  other field is required.
+- Accept `phase` and `rating` names with a capital first letter, which
+  early builds wrote. Ignore fields that are not known.
+- Refuse a `new` card that has `memory` or `last_review`, and any other
+  card that lacks either. Refuse a stability that is not a positive number
+  and a retention target outside 0 to 1, exclusive.
+
+When the stored shape changes, the version goes up, the new version's
+cases are added here, and the old ones stay: every implementation must
+keep reading what earlier versions wrote.
+
 ## Changing the vectors
 
 - **Reference file:** edit the scenarios in `generate_reference.py` and run
@@ -360,3 +413,5 @@ Every target uses the same draws.
   after a deliberate behaviour change, and review the diff: every changed
   number is a change every port must follow. For the other canonical files,
   add a scenario or case without `expect` and run the same command.
+- **Storage file:** edit it by hand. It is never regenerated, because it
+  is a promise about data already stored.

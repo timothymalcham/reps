@@ -584,3 +584,39 @@ fn calibration_vectors() {
 fn retention_vectors() {
     run_retention("retention-canonical.json", bless());
 }
+
+/// Loads `stored` as the named type and writes it back out.
+#[cfg(feature = "serde")]
+fn round_trip(kind: &str, stored: &Value) -> Result<Value, serde_json::Error> {
+    match kind {
+        "card" => serde_json::from_value::<Card>(stored.clone()).and_then(serde_json::to_value),
+        "review_log" => {
+            serde_json::from_value::<reps::ReviewLog>(stored.clone()).and_then(serde_json::to_value)
+        }
+        other => panic!("unknown type {other}"),
+    }
+}
+
+/// The stored shape of cards and review logs. This file is written by hand,
+/// not regenerated: it is the format other implementations and stored data
+/// must agree on.
+#[cfg(feature = "serde")]
+#[test]
+fn storage_vectors() {
+    let document = load("storage-canonical.json");
+    assert_eq!(document["storage_version"], reps::STORAGE_VERSION);
+    for case in document["valid"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let kind = case["type"].as_str().unwrap();
+        let written = round_trip(kind, &case["stored"]).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_matches(&case["canonical"], &written, name);
+        // The canonical form reads back as itself.
+        let again = round_trip(kind, &case["canonical"]).unwrap();
+        assert_matches(&case["canonical"], &again, name);
+    }
+    for case in document["invalid"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        let loaded = round_trip(case["type"].as_str().unwrap(), &case["stored"]);
+        assert!(loaded.is_err(), "{name}: loaded {:?}", loaded.ok());
+    }
+}

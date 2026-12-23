@@ -1,0 +1,630 @@
+{
+  "format": 1,
+  "source": "reps Rust implementation",
+  "storage_version": 1,
+  "valid": [
+    {
+      "name": "new-card",
+      "description": "A never-reviewed card.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "memory": null,
+        "due": 1700000000,
+        "last_review": null,
+        "reps": 0,
+        "lapses": 0,
+        "desired_retention": null
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "memory": null,
+        "due": 1700000000,
+        "last_review": null,
+        "reps": 0,
+        "lapses": 0,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "learning-card-with-own-target",
+      "description": "A card in a learning step with its own retention target.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "learning",
+        "step": 1,
+        "memory": {
+          "stability": 2.3065,
+          "difficulty": 2.118103970459016
+        },
+        "due": 1700000600,
+        "last_review": 1700000000,
+        "reps": 1,
+        "lapses": 0,
+        "desired_retention": 0.95
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "learning",
+        "step": 1,
+        "memory": {
+          "stability": 2.3065,
+          "difficulty": 2.118103970459016
+        },
+        "due": 1700000600,
+        "last_review": 1700000000,
+        "reps": 1,
+        "lapses": 0,
+        "desired_retention": 0.95
+      }
+    },
+    {
+      "name": "review-card",
+      "description": "A card in long-interval review.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "relearning-card-before-the-epoch",
+      "description": "Negative timestamps are valid.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "relearning",
+        "step": 0,
+        "memory": {
+          "stability": 1.25,
+          "difficulty": 8.5
+        },
+        "due": -100,
+        "last_review": -700,
+        "reps": 12,
+        "lapses": 3,
+        "desired_retention": null
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "relearning",
+        "step": 0,
+        "memory": {
+          "stability": 1.25,
+          "difficulty": 8.5
+        },
+        "due": -100,
+        "last_review": -700,
+        "reps": 12,
+        "lapses": 3,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-without-a-version",
+      "description": "No version is read as version 1, and written back with one.",
+      "type": "card",
+      "stored": {
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-optional-fields-absent",
+      "description": "Absent optional fields are read as null.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "due": 1700000000,
+        "reps": 0,
+        "lapses": 0
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "memory": null,
+        "due": 1700000000,
+        "last_review": null,
+        "reps": 0,
+        "lapses": 0,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-capitalised-phase",
+      "description": "Phase names written by early builds, with a capital letter, are still read.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "Review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-unknown-field",
+      "description": "Fields this version does not know are ignored.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null,
+        "note": "from the app"
+      },
+      "canonical": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "first-review-log",
+      "description": "The log of a first review.",
+      "type": "review_log",
+      "stored": {
+        "version": 1,
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9,
+        "response": null
+      },
+      "canonical": {
+        "version": 1,
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9,
+        "response": null
+      }
+    },
+    {
+      "name": "later-review-log-with-response",
+      "description": "The log of a graded review.",
+      "type": "review_log",
+      "stored": {
+        "version": 1,
+        "rating": "again",
+        "reviewed_at": 1700691200,
+        "elapsed_days": 8.0,
+        "retrievability": 0.9012345,
+        "phase": "review",
+        "scheduled_secs": 600,
+        "desired_retention": 0.85,
+        "response": {
+          "correct": false,
+          "hints_used": 2,
+          "response_secs": 14.5
+        }
+      },
+      "canonical": {
+        "version": 1,
+        "rating": "again",
+        "reviewed_at": 1700691200,
+        "elapsed_days": 8.0,
+        "retrievability": 0.9012345,
+        "phase": "review",
+        "scheduled_secs": 600,
+        "desired_retention": 0.85,
+        "response": {
+          "correct": false,
+          "hints_used": 2,
+          "response_secs": 14.5
+        }
+      }
+    },
+    {
+      "name": "log-without-version-or-response",
+      "description": "No version and no response.",
+      "type": "review_log",
+      "stored": {
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9
+      },
+      "canonical": {
+        "version": 1,
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9,
+        "response": null
+      }
+    },
+    {
+      "name": "log-with-capitalised-names",
+      "description": "Rating and phase names with a capital letter are still read.",
+      "type": "review_log",
+      "stored": {
+        "version": 1,
+        "rating": "Again",
+        "reviewed_at": 1700691200,
+        "elapsed_days": 8.0,
+        "retrievability": 0.9012345,
+        "phase": "Review",
+        "scheduled_secs": 600,
+        "desired_retention": 0.85,
+        "response": {
+          "correct": false,
+          "hints_used": 2,
+          "response_secs": 14.5
+        }
+      },
+      "canonical": {
+        "version": 1,
+        "rating": "again",
+        "reviewed_at": 1700691200,
+        "elapsed_days": 8.0,
+        "retrievability": 0.9012345,
+        "phase": "review",
+        "scheduled_secs": 600,
+        "desired_retention": 0.85,
+        "response": {
+          "correct": false,
+          "hints_used": 2,
+          "response_secs": 14.5
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "card-from-a-newer-version",
+      "description": "A version this build does not know.",
+      "type": "card",
+      "stored": {
+        "version": 2,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-version-zero",
+      "description": "Version 0 was never written.",
+      "type": "card",
+      "stored": {
+        "version": 0,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "new-card-with-memory",
+      "description": "A new card cannot have a memory state.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "memory": {
+          "stability": 2.0,
+          "difficulty": 5.0
+        },
+        "due": 1700000000,
+        "last_review": null,
+        "reps": 0,
+        "lapses": 0,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "new-card-with-last-review",
+      "description": "A new card cannot have a last review.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "new",
+        "step": 0,
+        "memory": null,
+        "due": 1700000000,
+        "last_review": 5,
+        "reps": 0,
+        "lapses": 0,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "review-card-without-memory",
+      "description": "A reviewed card needs a memory state.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": null,
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "learning-card-without-last-review",
+      "description": "A reviewed card needs a last review.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "learning",
+        "step": 1,
+        "memory": {
+          "stability": 2.3065,
+          "difficulty": 2.118103970459016
+        },
+        "due": 1700000600,
+        "last_review": null,
+        "reps": 1,
+        "lapses": 0,
+        "desired_retention": 0.95
+      }
+    },
+    {
+      "name": "card-with-zero-stability",
+      "description": "Stability must be positive.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 0.0,
+          "difficulty": 5.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-negative-stability",
+      "description": "Stability must be positive.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": -3.0,
+          "difficulty": 5.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-with-out-of-range-target",
+      "description": "A retention target must be above 0 and below 1.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": 1.0
+      }
+    },
+    {
+      "name": "card-with-unknown-phase",
+      "description": "An unknown phase.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "suspended",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "due": 1704060800,
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "card-missing-due",
+      "description": "A required field is missing.",
+      "type": "card",
+      "stored": {
+        "version": 1,
+        "phase": "review",
+        "step": 0,
+        "memory": {
+          "stability": 38.90514998232685,
+          "difficulty": 1.0
+        },
+        "last_review": 1700691200,
+        "reps": 7,
+        "lapses": 2,
+        "desired_retention": null
+      }
+    },
+    {
+      "name": "log-from-a-newer-version",
+      "description": "A version this build does not know.",
+      "type": "review_log",
+      "stored": {
+        "version": 7,
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9,
+        "response": null
+      }
+    },
+    {
+      "name": "log-with-unknown-rating",
+      "description": "An unknown rating.",
+      "type": "review_log",
+      "stored": {
+        "version": 1,
+        "rating": "perfect",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.9,
+        "response": null
+      }
+    },
+    {
+      "name": "log-with-out-of-range-target",
+      "description": "A retention target must be above 0 and below 1.",
+      "type": "review_log",
+      "stored": {
+        "version": 1,
+        "rating": "good",
+        "reviewed_at": 1700000000,
+        "elapsed_days": null,
+        "retrievability": null,
+        "phase": "new",
+        "scheduled_secs": 600,
+        "desired_retention": 0.0,
+        "response": null
+      }
+    }
+  ]
+}

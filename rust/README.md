@@ -213,6 +213,32 @@ It is a seeded simulation of a learner who forgets exactly as the model
 predicts: repeatable, the same in every language implementation, and only
 as good as the model. It counts reviews, not the time they take.
 
+## Storing cards and logs
+
+With the `serde` feature, `Card` and `ReviewLog` serialise to a plain,
+language-neutral shape that carries a version number:
+
+```json
+{ "version": 1, "phase": "review", "step": 0,
+  "memory": { "stability": 38.9, "difficulty": 1.0 },
+  "due": 1704060800, "last_review": 1700691200,
+  "reps": 7, "lapses": 2, "desired_retention": null }
+```
+
+- **The version** (`reps::STORAGE_VERSION`) is what lets a later release
+  change the stored shape and still read what this one wrote. Data with no
+  version is read as version 1; a newer version than the build knows is
+  refused with an error rather than misread.
+- **Loading checks the card.** A card in a state the scheduler never
+  produces, such as a reviewed card with no memory or a stability of zero,
+  is refused, so corrupt data fails when loaded rather than scheduling
+  strangely later.
+- **The shape is shared.** It is specified in the vectors, so another
+  language implementation reads and writes the same JSON.
+
+Settings types such as `Config` and `DailyLimits` serialise too, without a
+version: they are yours to recreate, not history that must be preserved.
+
 ## Leeches
 
 Some items never stick, and reviewing them again costs time without fixing
@@ -357,6 +383,7 @@ which every language implementation must pass:
 - **Grading and calibration vectors** cover turning a response into a
   rating, which reviews are scored, and the calibration metrics.
 - **Retention vectors** cover the retention trade-off simulation.
+- **Storage vectors** fix the stored JSON shape of cards and review logs.
 
 ## Not included
 

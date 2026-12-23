@@ -12,14 +12,19 @@ pub const SECS_PER_DAY: i64 = 86_400;
 /// A self-reported or inferred review outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
 pub enum Rating {
     /// Retrieval failed.
+    #[cfg_attr(feature = "serde", serde(alias = "Again"))]
     Again = 1,
     /// Recalled, with serious effort or help.
+    #[cfg_attr(feature = "serde", serde(alias = "Hard"))]
     Hard = 2,
     /// Recalled.
+    #[cfg_attr(feature = "serde", serde(alias = "Good"))]
     Good = 3,
     /// Recalled effortlessly.
+    #[cfg_attr(feature = "serde", serde(alias = "Easy"))]
     Easy = 4,
 }
 
@@ -118,14 +123,19 @@ impl std::error::Error for RetentionError {}
 /// Where an item is in its life cycle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
 pub enum Phase {
     /// Never reviewed.
+    #[cfg_attr(feature = "serde", serde(alias = "New"))]
     New,
     /// Being learned through short same-session steps.
+    #[cfg_attr(feature = "serde", serde(alias = "Learning"))]
     Learning,
     /// Learned; reviewed at long, model-chosen intervals.
+    #[cfg_attr(feature = "serde", serde(alias = "Review"))]
     Review,
     /// Forgotten in review and being relearned through short steps.
+    #[cfg_attr(feature = "serde", serde(alias = "Relearning"))]
     Relearning,
 }
 
@@ -133,8 +143,19 @@ pub enum Phase {
 ///
 /// A `Card` holds no content and no identity: store it next to your own
 /// record (a flashcard, a concept, a habit). Timestamps are Unix seconds.
+///
+/// With the `serde` feature, a card is stored with a version number, and
+/// loading refuses a version this build does not know or a card in a state
+/// the scheduler never produces.
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "crate::storage::StoredCard",
+        into = "crate::storage::StoredCard"
+    )
+)]
 pub struct Card {
     /// Life-cycle phase.
     pub phase: Phase,
@@ -153,7 +174,6 @@ pub struct Card {
     /// Retention target for this item alone, overriding the scheduler's:
     /// higher for material that is costly to forget, lower for trivia.
     /// Changing it takes effect from the item's next review.
-    #[cfg_attr(feature = "serde", serde(default))]
     pub desired_retention: Option<Retention>,
 }
 
@@ -224,7 +244,14 @@ impl Card {
 /// model parameters, for measuring calibration, and for
 /// [`Scheduler::replay`](crate::Scheduler::replay).
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(
+        try_from = "crate::storage::StoredReviewLog",
+        into = "crate::storage::StoredReviewLog"
+    )
+)]
 pub struct ReviewLog {
     /// The rating given.
     pub rating: Rating,
@@ -245,7 +272,6 @@ pub struct ReviewLog {
     pub desired_retention: Retention,
     /// What the learner observably did, when the review was graded with
     /// [`Scheduler::review_response`](crate::Scheduler::review_response).
-    #[cfg_attr(feature = "serde", serde(default))]
     pub response: Option<Response>,
 }
 
