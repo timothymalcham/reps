@@ -6,7 +6,7 @@ JSON, so a port needs only a JSON parser and its own scheduler.
 | File | Source | Covers |
 | --- | --- | --- |
 | `scheduler-reference.json` | Python `fsrs` 6.3.4 | The FSRS-6 model and step logic, checked against an independent implementation |
-| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, manual operations, clock skew, non-default parameters |
+| `scheduler-canonical.json` | The Rust implementation in `rust/` | Behaviour the reference does not have: exact elapsed time, per-item retention targets, day boundaries, interval fuzz, manual operations, leeches, clock skew, non-default parameters |
 | `session-canonical.json` | The Rust implementation in `rust/` | The study queue under daily limits: ordering, limits, and where new items go |
 | `forecast-canonical.json` | The Rust implementation in `rust/` | The workload forecast: reviews per day over a horizon |
 | `grading-canonical.json` | The Rust implementation in `rust/` | Turning a response (correct, hints, time taken) into a rating |
@@ -90,6 +90,17 @@ equality of floating-point values is not required.
 One more rule, which needs no extra data: where a scenario's timestamps are
 strictly increasing, replaying its reviews onto the new card must give the
 final card, in whatever order the reviews are supplied.
+
+## Leeches
+
+A scenario with a `leech_threshold` also expects two booleans after each
+review:
+
+- `leech`: the threshold is above 0 and `lapses` is at least the threshold.
+- `leech_alert`: this review was a lapse (`again` on a card in the `review`
+  phase), the card is now a leech, and
+  `(lapses - threshold) mod ceil(threshold / 2)` is 0. That is the lapse
+  that reaches the threshold, and every half-threshold after it.
 
 ## Manual operations
 
@@ -341,9 +352,11 @@ Every target uses the same draws.
 - **Reference file:** edit the scenarios in `generate_reference.py` and run
   it (`pip install fsrs==6.3.4`). Never edit the JSON by hand or regenerate
   it from this engine: its value is that it comes from elsewhere.
-- **Canonical files:** for the scheduler file, add a scenario with `rating` and `at` for each review
-  and no `expect`, then run
+- **Canonical files:** for the scheduler file, add a scenario with `rating`
+  and `at` for each review and no `expect`, then run
   `REPS_BLESS_VECTORS=1 cargo test --test conformance` in `rust/` to fill in
-  the expectations. Do the same after a deliberate behaviour change, and
-  review the diff: every changed number is a change every port must follow. For the other canonical files, add a scenario or case
-  without `expect` and run the same command.
+  the expectations. `"at": "due"` reviews the card the moment it falls due,
+  and is replaced by the time when the file is regenerated. Do the same
+  after a deliberate behaviour change, and review the diff: every changed
+  number is a change every port must follow. For the other canonical files,
+  add a scenario or case without `expect` and run the same command.

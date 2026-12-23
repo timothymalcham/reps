@@ -44,6 +44,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Cap new items and reviews per day | `Scheduler::session` with `DailyLimits` |
 | Show how many reviews the coming days hold | `Scheduler::forecast` |
 | Show what a retention target costs and delivers | `Scheduler::compare_retention` |
+| Flag items the learner keeps forgetting | `Card::is_leech`, `Reviewed::leech_alert` |
 | Postpone, bring forward or reset an item | `Card::due_at`, `Card::reset` |
 | Apply a changed policy to existing items | `Scheduler::reschedule` |
 | Rebuild cards after changing parameters or policy | `Scheduler::replay` |
@@ -211,6 +212,32 @@ moves with the model's parameters, so run it again after fitting them.
 It is a seeded simulation of a learner who forgets exactly as the model
 predicts: repeatable, the same in every language implementation, and only
 as good as the model. It counts reviews, not the time they take.
+
+## Leeches
+
+Some items never stick, and reviewing them again costs time without fixing
+anything. They usually need rewriting, splitting up or a mnemonic.
+
+```rust
+const LEECH_THRESHOLD: u32 = 8; // Anki's default
+
+let reviewed = scheduler.review(&card, rating, now);
+if reviewed.leech_alert(LEECH_THRESHOLD) {
+    // Tell the learner, tag the item, or suspend it.
+}
+let leeches = cards.iter().filter(|card| card.is_leech(LEECH_THRESHOLD));
+```
+
+- **`Card::is_leech`** is true once an item has been forgotten at a
+  long-interval review that many times, and stays true.
+- **`Reviewed::leech_alert`** is true only on the review that makes an item
+  a leech, and again every half-threshold after that (the 8th lapse, then
+  the 12th, the 16th), so a leech the learner keeps is raised again without
+  nagging at every failure.
+
+Failing a learning or relearning step is not a lapse, and `Card::reset`
+clears the count. What to do with a leech is the app's decision; the engine
+only flags it.
 
 ## Manual operations
 

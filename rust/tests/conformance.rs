@@ -169,6 +169,7 @@ fn run(file: &str, bless: bool) {
         let mut card = new;
         let mut history = Vec::new();
         let mut manual = false;
+        let leech_threshold = scenario.get("leech_threshold").map(count);
 
         let reviews = scenario["reviews"].as_array_mut().unwrap();
         assert!(!reviews.is_empty(), "{name}: no reviews");
@@ -179,10 +180,21 @@ fn run(file: &str, bless: bool) {
                 let next = operate(&scheduler, card, review);
                 (next, card_state(&next))
             } else {
-                let (rating, at) = (rating(review), review["at"].as_i64().unwrap());
+                // A new scenario may say "due" for a review at the moment the
+                // card falls due; blessing writes the time in.
+                let at = review["at"].as_i64().unwrap_or(card.due);
+                if bless {
+                    review["at"] = json!(at);
+                }
+                let rating = rating(review);
                 let reviewed = scheduler.review(&card, rating, at);
                 history.push((rating, at));
-                (reviewed.card, outcome(&reviewed))
+                let mut actual = outcome(&reviewed);
+                if let Some(threshold) = leech_threshold {
+                    actual.insert("leech".into(), json!(reviewed.card.is_leech(threshold)));
+                    actual.insert("leech_alert".into(), json!(reviewed.leech_alert(threshold)));
+                }
+                (reviewed.card, actual)
             };
             if bless {
                 review["expect"] = Value::Object(actual);

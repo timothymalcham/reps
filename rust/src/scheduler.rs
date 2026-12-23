@@ -95,6 +95,23 @@ pub struct Reviewed {
     pub log: ReviewLog,
 }
 
+impl Reviewed {
+    /// Whether this review is the moment to tell the learner the item is a
+    /// leech: it was forgotten at a long-interval review, and that brought
+    /// its lapses to `threshold`, or to a further half-threshold beyond it
+    /// (rounded up). With a threshold of 8 that is the 8th lapse, then the
+    /// 12th, the 16th and so on, so a leech the learner chose to keep is
+    /// raised again, but not at every failure. A threshold of 0 turns the
+    /// check off.
+    pub fn leech_alert(&self, threshold: u32) -> bool {
+        let lapsed = self.log.phase == Phase::Review && !self.log.rating.is_recall();
+        if !lapsed || !self.card.is_leech(threshold) {
+            return false;
+        }
+        (self.card.lapses - threshold) % threshold.div_ceil(2) == 0
+    }
+}
+
 /// The outcome of each possible rating, for showing next intervals on answer
 /// buttons before the learner chooses.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -1138,6 +1155,67 @@ mod tests {
             )
             .card
         );
+    }
+
+    /// Forgets a graduated item `times` times, relearning it in between,
+    /// and returns every review along the way.
+    fn forget_repeatedly(times: u32) -> Vec<Reviewed> {
+        let s = Scheduler::default();
+        let mut card = graduated(&s);
+        let mut reviews = Vec::new();
+        for _ in 0..times {
+            for rating in [Rating::Again, Rating::Good] {
+                let reviewed = s.review(&card, rating, card.due);
+                card = reviewed.card;
+                reviews.push(reviewed);
+            }
+        }
+        reviews
+    }
+
+    #[test]
+    fn an_item_becomes_a_leech_at_the_threshold_and_stays_one() {
+        let reviews = forget_repeatedly(6);
+        let leech_from = reviews.iter().position(|r| r.card.is_leech(4)).unwrap();
+        assert_eq!(reviews[leech_from].card.lapses, 4);
+        assert!(reviews[leech_from..].iter().all(|r| r.card.is_leech(4)));
+        assert!(!reviews[leech_from - 1].card.is_leech(4));
+        // Zero turns the check off, even for an item never forgotten.
+        assert!(reviews
+            .iter()
+            .all(|r| !r.card.is_leech(0) && !r.leech_alert(0)));
+    }
+
+    #[test]
+    fn the_alert_fires_at_the_threshold_then_every_half_threshold() {
+        let alerts = |threshold| -> Vec<u32> {
+            let reviews = forget_repeatedly(13);
+            let alerting = reviews.iter().filter(|r| r.leech_alert(threshold));
+            alerting.map(|r| r.card.lapses).collect()
+        };
+        assert_eq!(alerts(8), [8, 12]);
+        assert_eq!(alerts(4), [4, 6, 8, 10, 12]);
+        // Half of an odd threshold rounds up; half of 1 is 1.
+        assert_eq!(alerts(5), [5, 8, 11]);
+        assert_eq!(alerts(1), (1..=13).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn only_a_lapse_raises_the_alert() {
+        let s = Scheduler::default();
+        let reviews = forget_repeatedly(4);
+        let lapse = reviews[6];
+        assert!(lapse.leech_alert(4));
+        // The relearning review that follows has the same lapse count.
+        let relearned = reviews[7];
+        assert_eq!(relearned.card.lapses, 4);
+        assert!(relearned.card.is_leech(4) && !relearned.leech_alert(4));
+        // Failing a relearning step is not another lapse.
+        let failed_step = s.review(&lapse.card, Rating::Again, lapse.card.due);
+        assert_eq!(failed_step.card.lapses, 4);
+        assert!(!failed_step.leech_alert(4));
+        // A reset clears the count.
+        assert!(!relearned.card.reset(0).is_leech(4));
     }
 
     #[test]

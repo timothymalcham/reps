@@ -2452,6 +2452,352 @@
           }
         }
       ]
+    },
+    {
+      "name": "leech-threshold-of-three",
+      "description": "An item forgotten eight times, with a leech threshold of three: a leech from the third lapse, with alerts at the third, fifth and seventh. Failing a relearning step is not a lapse.",
+      "config": {
+        "desired_retention": 0.9,
+        "learning_steps": [
+          60,
+          600
+        ],
+        "relearning_steps": [
+          600
+        ],
+        "maximum_interval_days": 36500
+      },
+      "parameters": null,
+      "leech_threshold": 3,
+      "card": {
+        "created_at": 0,
+        "desired_retention": null
+      },
+      "reviews": [
+        {
+          "rating": "easy",
+          "at": 0,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 8.2956,
+            "difficulty": 1.0,
+            "due": 691200,
+            "scheduled_secs": 691200,
+            "lapses": 0,
+            "elapsed_days": null,
+            "retrievability": null,
+            "leech": false,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 691200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 1.3886324609821161,
+            "difficulty": 7.0269895692968385,
+            "due": 691800,
+            "scheduled_secs": 600,
+            "lapses": 1,
+            "elapsed_days": 8.0,
+            "retrievability": 0.9024733005284542,
+            "leech": false,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 691800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 1.427881680763876,
+            "difficulty": 7.0151909490243805,
+            "due": 778200,
+            "scheduled_secs": 86400,
+            "lapses": 1,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9992461446979508,
+            "leech": false,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 778200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.3927530520445533,
+            "difficulty": 9.004141930942698,
+            "due": 778800,
+            "scheduled_secs": 600,
+            "lapses": 2,
+            "elapsed_days": 1.0,
+            "retrievability": 0.9225624320004054,
+            "leech": false,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 778800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.43884752639460817,
+            "difficulty": 8.990366158308593,
+            "due": 865200,
+            "scheduled_secs": 86400,
+            "lapses": 2,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9973535146860921,
+            "leech": false,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 865200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.17095243911220112,
+            "difficulty": 9.653368591042994,
+            "due": 865800,
+            "scheduled_secs": 600,
+            "lapses": 3,
+            "elapsed_days": 1.0,
+            "retrievability": 0.8344492414463212,
+            "leech": true,
+            "leech_alert": true
+          }
+        },
+        {
+          "rating": "good",
+          "at": 865800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.20176194716382526,
+            "difficulty": 9.63894359174879,
+            "due": 952200,
+            "scheduled_secs": 86400,
+            "lapses": 3,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9939963994745596,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 952200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.09469485621213584,
+            "difficulty": 9.86655158308824,
+            "due": 952800,
+            "scheduled_secs": 600,
+            "lapses": 4,
+            "elapsed_days": 1.0,
+            "retrievability": 0.7613817371761857,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 952800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.11619067275809865,
+            "difficulty": 9.851913400801989,
+            "due": 1039200,
+            "scheduled_secs": 86400,
+            "lapses": 4,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9893514764509058,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 1039200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.06121979645187729,
+            "difficulty": 9.936553311129327,
+            "due": 1039800,
+            "scheduled_secs": 600,
+            "lapses": 5,
+            "elapsed_days": 1.0,
+            "retrievability": 0.7074207716890274,
+            "leech": true,
+            "leech_alert": true
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1039800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.07730392573095352,
+            "difficulty": 9.921845127115034,
+            "due": 1126200,
+            "scheduled_secs": 86400,
+            "lapses": 5,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9838718213373655,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 1126200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.04402556141059915,
+            "difficulty": 9.959539394032685,
+            "due": 1126800,
+            "scheduled_secs": 600,
+            "lapses": 6,
+            "elapsed_days": 1.0,
+            "retrievability": 0.6680471567453975,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1126800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.05681150232821441,
+            "difficulty": 9.94480822393549,
+            "due": 1213200,
+            "scheduled_secs": 86400,
+            "lapses": 6,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9780722415958865,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 1213200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.03418203067284935,
+            "difficulty": 9.967087207808511,
+            "due": 1213800,
+            "scheduled_secs": 600,
+            "lapses": 7,
+            "elapsed_days": 1.0,
+            "retrievability": 0.6389851815803402,
+            "leech": true,
+            "leech_alert": true
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1213800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.04484986231916413,
+            "difficulty": 9.95234848989754,
+            "due": 1300200,
+            "scheduled_secs": 86400,
+            "lapses": 7,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9723815440859546,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 1300200,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.028088528439089325,
+            "difficulty": 9.969565641956427,
+            "due": 1300800,
+            "scheduled_secs": 600,
+            "lapses": 8,
+            "elapsed_days": 1.0,
+            "retrievability": 0.6172130728719949,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "again",
+          "at": 1300800,
+          "expect": {
+            "phase": "relearning",
+            "step": 0,
+            "stability": 0.012615179099480265,
+            "difficulty": 9.975224802761549,
+            "due": 1301400,
+            "scheduled_secs": 600,
+            "lapses": 8,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9670885114522682,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1301400,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.017674282296968654,
+            "difficulty": 9.960477947255624,
+            "due": 1387800,
+            "scheduled_secs": 86400,
+            "lapses": 8,
+            "elapsed_days": 0.006944444444444444,
+            "retrievability": 0.9356187245089065,
+            "leech": true,
+            "leech_alert": false
+          }
+        },
+        {
+          "rating": "good",
+          "at": 1387800,
+          "expect": {
+            "phase": "review",
+            "step": 0,
+            "stability": 0.12199571657276859,
+            "difficulty": 9.945745838605205,
+            "due": 1474200,
+            "scheduled_secs": 86400,
+            "lapses": 8,
+            "elapsed_days": 1.0,
+            "retrievability": 0.5368745040539952,
+            "leech": true,
+            "leech_alert": false
+          }
+        }
+      ]
     }
   ]
 }

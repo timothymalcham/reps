@@ -202,6 +202,18 @@ impl Card {
         }
     }
 
+    /// Whether the item is a leech: forgotten at a long-interval review at
+    /// least `threshold` times. Leeches soak up study time without sticking,
+    /// and usually need rewriting, splitting or a mnemonic rather than more
+    /// reviews. Anki's default threshold is 8. A threshold of 0 turns the
+    /// check off.
+    ///
+    /// To act once when an item becomes a leech rather than on every look,
+    /// see [`Reviewed::leech_alert`](crate::Reviewed::leech_alert).
+    pub fn is_leech(&self, threshold: u32) -> bool {
+        threshold > 0 && self.lapses >= threshold
+    }
+
     /// Whether the item is due at `now`.
     pub fn is_due(&self, now: i64) -> bool {
         self.due <= now
