@@ -1,8 +1,8 @@
 # reps
 
-A spaced repetition engine to drop into flashcard, learning and
-habit-forming apps. It decides when something should next be practised; your
-app keeps the content and the storage.
+A spaced repetition engine to drop into flashcard and learning apps. It
+decides when something should next be practised; your app keeps the content
+and the storage.
 
 The engine is being built in several languages that behave identically.
 Rust is the first.

@@ -2,7 +2,7 @@
 //!
 //! `reps` decides *when* something should next be practised. It stores no
 //! content and does no I/O: you keep a [`Card`] next to each of your own
-//! records (a flashcard, a concept, a habit), call [`Scheduler::review`]
+//! records (a flashcard, a concept, a quiz question), call [`Scheduler::review`]
 //! when the learner practises it, and persist the [`Card`] you get back.
 //!
 //! The default memory model is FSRS-6 ([`Fsrs`]). It tracks a difficulty and

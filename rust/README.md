@@ -2,7 +2,7 @@
 
 A drop-in spaced repetition engine. It decides when something should next be
 practised; it stores no content and does no I/O, so it fits behind a flashcard
-app, a course, a quiz feature or a habit tracker.
+app, a course or a quiz feature.
 
 - **Model:** FSRS-6. Each item has a difficulty and a stability; the engine
   predicts the probability of recall at any moment.
@@ -51,7 +51,7 @@ append(reviewed.log);                            // history, for fitting and rep
 | Fit the model to a learner's history (`fit` feature) | `fit::fit` |
 | Check predictions against outcomes | `calibration::{log_loss, brier_score, curve}` |
 | Score a different model on recorded history | `calibration::predictions` |
-| Pass/fail items such as habits | `Rating::from_recall` |
+| Pass/fail items such as quiz answers | `Rating::from_recall` |
 
 `cargo run --example flashcards` shows these together.
 
@@ -393,6 +393,8 @@ which every language implementation must pass:
 - Learner confidence ratings; store them next to the log if you collect them.
 - Interleaving and prerequisite ordering, which belong to the app's
   sequencing layer.
+- Habit tracking. The model predicts whether something learned can still be
+  recalled, which is not what makes a habit stick.
 
 ## Licence
 

@@ -37,7 +37,7 @@ impl Rating {
         self != Rating::Again
     }
 
-    /// Maps a pass/fail outcome (a quiz answer, a habit done or skipped) to
+    /// Maps a pass/fail outcome (a quiz answer right or wrong) to
     /// `Good` or `Again`.
     pub fn from_recall(recalled: bool) -> Self {
         if recalled {
@@ -142,7 +142,7 @@ pub enum Phase {
 /// Everything the engine needs to persist about one item for one learner.
 ///
 /// A `Card` holds no content and no identity: store it next to your own
-/// record (a flashcard, a concept, a habit). Timestamps are Unix seconds.
+/// record (a flashcard, a concept, a quiz question). Timestamps are Unix seconds.
 ///
 /// With the `serde` feature, a card is stored with a version number, and
 /// loading refuses a version this build does not know or a card in a state
