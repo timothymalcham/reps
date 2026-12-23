@@ -1,0 +1,30 @@
+rust/README.md
+  s_7143edd23c5f0b::t_53e509e0bc704b 287-288
+vectors/README.md
+  s_7143edd23c5f0b::t_53e509e0bc704b 12-13,20-21,253-303,313
+vectors/calibration-canonical.json
+  s_7143edd23c5f0b::t_1108bcb8746f80 1-713
+README.md
+  s_7143edd23c5f0b::t_53e509e0bc704b 36-37
+rust/tests/conformance.rs
+  s_7143edd23c5f0b::t_c7167647d42ab9 6,8
+  s_7143edd23c5f0b::t_1108bcb8746f80 18,20-21,68,366-496,520-529
+vectors/grading-canonical.json
+  s_7143edd23c5f0b::t_1108bcb8746f80 1-786
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8bcfec8ec33f3fb0c8466363bd2432406f9e0f77",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
