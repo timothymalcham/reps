@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy, all features
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Clippy, no features
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Docs
+        run: cargo doc --no-deps --all-features
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Test, all features
+        run: cargo test --all-features
+      - name: Test, no features
+        run: cargo test
+      - name: Vectors are up to date
+        run: |
+          REPS_BLESS_VECTORS=1 cargo test --test conformance
+          git diff --exit-code -- ../vectors
+      - name: Package
+        run: cargo package
+
+  msrv:
+    name: Minimum supported Rust (1.74)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.74
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      # The library only: test dependencies may need a newer compiler.
+      - run: cargo check --lib --all-features

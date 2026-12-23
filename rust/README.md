@@ -273,7 +273,7 @@ each `ReviewLog`.
 
 ## Correctness
 
-`tests/conformance.rs` runs the shared vectors in [`../vectors`](../vectors),
+`tests/conformance.rs` runs the shared vectors in [`../vectors`](https://github.com/timothymalcham/reps/tree/main/vectors),
 which every language implementation must pass:
 
 - **Reference vectors** come from the Python reference implementation
@@ -293,3 +293,8 @@ which every language implementation must pass:
 - Learner confidence ratings; store them next to the log if you collect them.
 - Interleaving and prerequisite ordering, which belong to the app's
   sequencing layer.
+
+## Licence
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or
+[MIT license](LICENSE-MIT), at your option.

@@ -5,6 +5,11 @@ edition = "2021"
 rust-version = "1.74"
 description = "A drop-in spaced repetition engine: FSRS-6 memory model, target-retention scheduling, replaceable model interface."
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/timothymalcham/reps"
+readme = "README.md"
+# The conformance tests read ../vectors, which a published crate does not
+# carry, so tests stay out of the package and run from the repository.
+include = ["src/**", "examples/**", "README.md", "LICENSE-*", "Cargo.toml"]
 keywords = ["spaced-repetition", "fsrs", "flashcards", "srs", "learning"]
 categories = ["algorithms", "science"]
 
