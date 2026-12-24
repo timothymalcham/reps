@@ -87,3 +87,47 @@ jobs:
         run: cargo test --lib --tests --all-features --target wasm32-wasip1
         env:
           CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime run --dir ${{ github.workspace }}::${{ github.workspace }}
+
+  javascript:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: wasm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The crate that puts the engine behind a JSON interface.
+      - name: Wrapper crate
+        working-directory: wasm
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - run: npm ci
+      # Compiles the engine to WebAssembly, embeds it, and compiles the
+      # TypeScript.
+      - name: Build
+        run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
+      # Every conformance vector, through the package, inside WebAssembly.
+      - name: Test
+        run: npm test
+      - name: The built package loads and schedules
+        run: |
+          node --input-type=module -e '
+            import { init, newCard, Scheduler } from "./dist/index.js";
+            await init();
+            const reviewed = new Scheduler().review(newCard(0), "good", 0);
+            if (reviewed.card.due !== 600) throw new Error(JSON.stringify(reviewed));
+          '

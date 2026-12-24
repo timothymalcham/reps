@@ -1,0 +1,45 @@
+{
+  "name": "reps-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A drop-in spaced repetition engine: FSRS-6 memory model, target-retention scheduling. The Rust engine compiled to WebAssembly, with TypeScript types.",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timothymalcham/reps.git",
+    "directory": "js"
+  },
+  "keywords": [
+    "spaced-repetition",
+    "fsrs",
+    "flashcards",
+    "srs",
+    "learning"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./reps.wasm": "./dist/reps.wasm"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "npm run build:wasm && tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

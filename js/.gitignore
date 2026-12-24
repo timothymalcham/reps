@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Written by `npm run build:wasm` from the crate in ../wasm.
+src/generated/

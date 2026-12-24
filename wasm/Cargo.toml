@@ -1,0 +1,28 @@
+[package]
+name = "reps-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The reps spaced repetition engine as a WebAssembly module with a JSON interface, for bindings in other languages."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/timothymalcham/reps"
+readme = "README.md"
+# Shipped inside the language packages that wrap it, not on crates.io.
+publish = false
+
+[lib]
+# `cdylib` is the WebAssembly module; `rlib` lets the tests and the example
+# call the same code natively.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+reps = { path = "../rust", features = ["serde", "fit"] }
+serde = { version = "1", features = ["derive"] }
+# `float_roundtrip` makes every number read back as exactly the value that
+# was written, so a card passed through JSON on each call does not drift.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

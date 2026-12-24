@@ -387,7 +387,8 @@ which every language implementation must pass:
 
 The crate has no required dependencies and does no I/O, so it also builds
 for WebAssembly. CI builds it for `wasm32-unknown-unknown` and runs the unit
-tests and every vector inside a WebAssembly runtime.
+tests and every vector inside a WebAssembly runtime. The
+[JavaScript package](../js) is this crate compiled that way.
 
 ## Not included
 
