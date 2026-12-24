@@ -1,0 +1,21 @@
+.github/workflows/ci.yml
+  s_7143edd23c5f0b::t_396576928d9262 66-89
+rust/README.md
+  s_7143edd23c5f0b::t_396576928d9262 388-391
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ebc3ed8bc9cc04d41601452d7d510e719c08f1f4",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
