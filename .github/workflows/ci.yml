@@ -63,3 +63,27 @@ jobs:
           workspaces: rust
       # The library only: test dependencies may need a newer compiler.
       - run: cargo check --lib --all-features
+
+  wasm:
+    name: WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown, wasm32-wasip1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      # The target a browser or a JavaScript runtime loads.
+      - name: Build for the browser target
+        run: cargo build --lib --all-features --target wasm32-unknown-unknown
+      # The unit tests and the conformance vectors, executed as WebAssembly,
+      # so its own maths functions are checked against the reference. The
+      # runtime is given the repository so the tests can read ../vectors.
+      # Doc tests are left to the native job.
+      - name: Test inside a WebAssembly runtime
+        run: cargo test --lib --tests --all-features --target wasm32-wasip1
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime run --dir ${{ github.workspace }}::${{ github.workspace }}

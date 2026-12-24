@@ -385,6 +385,10 @@ which every language implementation must pass:
 - **Retention vectors** cover the retention trade-off simulation.
 - **Storage vectors** fix the stored JSON shape of cards and review logs.
 
+The crate has no required dependencies and does no I/O, so it also builds
+for WebAssembly. CI builds it for `wasm32-unknown-unknown` and runs the unit
+tests and every vector inside a WebAssembly runtime.
+
 ## Not included
 
 - An uncertainty estimate on the memory state; FSRS does not produce one.
