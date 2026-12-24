@@ -1,0 +1,71 @@
+wasm/.gitignore
+  s_7143edd23c5f0b::t_53f97c7d616b83 1
+js/scripts/build-wasm.mjs
+  s_7143edd23c5f0b::t_862ecf25022ddf 1-32
+js/src/types.ts
+  s_7143edd23c5f0b::t_260a7491ca1374 16
+  s_7143edd23c5f0b::t_6f0d9c5e1ff24c 1-15,17-234
+wasm/src/lib.rs
+  s_7143edd23c5f0b::t_1c3b9bcb88ca25 1-531
+js/test/conformance.test.ts
+  s_7143edd23c5f0b::t_ddadf64617e860 1-116,118-128,134,136-153,155-156,158-161,163-233
+  s_7143edd23c5f0b::t_260a7491ca1374 117,129-133,135,154,157,162
+wasm/tests/interface.rs
+  s_7143edd23c5f0b::t_c665fa95a7d132 150-153
+  s_7143edd23c5f0b::t_838cd0a1e35a45 1-149,154-155
+js/tsconfig.json
+  s_7143edd23c5f0b::t_b2a95232eec55e 1-20
+js/tsconfig.build.json
+  s_7143edd23c5f0b::t_cfeeabce2d808a 1-13
+js/test/setup.ts
+  s_7143edd23c5f0b::t_bd7f461aaa9a54 1-69
+js/src/engine.ts
+  s_7143edd23c5f0b::t_9530d7e701e997 1-96
+wasm/src/abi.rs
+  s_7143edd23c5f0b::t_51b01501c92022 1-54
+rust/README.md
+  s_7143edd23c5f0b::t_e6f10eeff1a580 390-391
+wasm/Cargo.toml
+  s_7143edd23c5f0b::t_4bdacdd3e8d5df 1-28
+js/package.json
+  s_7143edd23c5f0b::t_e27a86aeba105c 12-18,28-31,40-43
+  s_7143edd23c5f0b::t_2226ca3096b478 1-11,19-27,32-39,44-45
+js/src/index.ts
+  s_7143edd23c5f0b::t_4cd1bb94f553dc 1-343
+js/test/api.test.ts
+  s_7143edd23c5f0b::t_830b76390615dd 1-154
+js/README.md
+  s_7143edd23c5f0b::t_e6f10eeff1a580 55-56,109-110
+  s_7143edd23c5f0b::t_8838bd3d84acca 1-47,49-54,57-108,111-153
+  s_7143edd23c5f0b::t_fd1d06419f5f7f 48
+wasm/README.md
+  s_7143edd23c5f0b::t_942e13a3d4f140 1-98
+.github/workflows/ci.yml
+  s_7143edd23c5f0b::t_e6f10eeff1a580 90-133
+README.md
+  s_7143edd23c5f0b::t_e6f10eeff1a580 7-9,14-15,34-35,39-44,48-49
+wasm/examples/call.rs
+  s_7143edd23c5f0b::t_8e67a454708a1a 1-18
+js/.gitignore
+  s_7143edd23c5f0b::t_d313cb58eb37c3 1-4
+js/package-lock.json
+  s_7143edd23c5f0b::t_da07b102b08f13 1-430
+wasm/Cargo.lock
+  s_7143edd23c5f0b::t_c544fcf460e26b 1-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "33566aa675f905dc0f8fdbd44f52008ee0c310f8",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
