@@ -1,0 +1,19 @@
+rust/src/calibration.rs
+  s_7143edd23c5f0b::t_ab68fbbb1f05ad 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b72754eff2c83dbb8c8763813e4c31de4489c8e",
+  "prompts": {},
+  "sessions": {
+    "s_7143edd23c5f0b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "daecbb3d-89c9-4197-808a-390438862127",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Timothy Malcham <timothymalcham@gmail.com>"
+    }
+  }
+}
